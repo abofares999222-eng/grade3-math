@@ -142,10 +142,10 @@
     box-shadow:0 3px 6px rgba(15,23,42,.06);
   }
   .m-btn:active:not(:disabled){transform:scale(.97)}
-  .m-expr{direction:ltr;unicode-bidi:isolate;font-size:16px;font-weight:900}
+  .m-expr{direction:rtl;unicode-bidi:isolate;font-size:16px;font-weight:900}
   .m-num{font-size:20px;font-weight:900}
   .m-eq-full{
-    direction:ltr;unicode-bidi:isolate;
+    direction:rtl;unicode-bidi:isolate;
     font-size:16px;font-weight:900;white-space:nowrap;
   }
   .m-btn.left-card{background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);border-color:#fcd34d;color:#78350f}
@@ -492,22 +492,21 @@
     else if(g==="round") renderRound(box);
   }
 
-  // ١) جداول الضرب — العمودان (معادلة كاملة في العمود الأيسر + تصحيح مباشر بدون جدول سفلي)
   function renderMulColumns(box){
     var tbl = state.mulTable;
     var exprItems = [];
     for(var i=0;i<=10;i++){
       exprItems.push({id:i, a:i, b:tbl, ans:i*tbl, label:ar(i)+" × "+ar(tbl)});
     }
-    var exprOrder = shuffle(exprItems); // العمود الأيمن: الأسئلة المبعثرة
+    var exprOrder = shuffle(exprItems);
     var ansOrder = [];
     for(var j=0;j<=10;j++){
       ansOrder.push({slotIdx:j, correctAns:j*tbl, label:ar(j*tbl)});
     }
-    ansOrder = shuffle(ansOrder); // العمود الأيسر: النواتج
+    ansOrder = shuffle(ansOrder);
 
-    var slotToExpr = {}; // slotIdx -> exprId
-    var exprToSlot = {}; // exprId -> slotIdx
+    var slotToExpr = {};
+    var exprToSlot = {};
     var selExpr = null;
     var selSlot = null;
     var graded = false;
@@ -524,7 +523,6 @@
         selectOpts += "<option value='"+t+"'"+(tbl===t?" selected":"")+">جدول الضرب ("+ar(t)+")</option>";
       }
 
-      // العمود الأيمن: جمل الضرب (تنتقل إلى جوار الجواب ويبقى مكانها فارغاً)
       var rightHtml = "<div class='col-title right'>جمل الضرب (١١ سطر)</div>";
       exprOrder.forEach(function(item){
         var isMoved = exprToSlot[item.id] !== undefined;
@@ -542,7 +540,6 @@
         }
       });
 
-      // العمود الأيسر: النواتج (يظهر السؤال مع جوابه كمعادلة كاملة مثل: ٦ × ٢ = ١٢)
       var leftHtml = "<div class='col-title left'>الناتج الصحيح</div>";
       ansOrder.forEach(function(ansSlot){
         var eid = slotToExpr[ansSlot.slotIdx];
@@ -680,7 +677,6 @@
     draw();
   }
 
-  // ٢) القسمة (ثابتة كما هي)
   function renderDiv(box){
     var divisor = rand(2,9);
     var quotient = rand(1,10);
@@ -718,7 +714,6 @@
     });
   }
 
-  // ٣) القيمة المنزلية حتى عشرات الألوف (ثابتة كما هي)
   function renderPV5(box){
     var digits = [rand(1,9), rand(0,9), rand(0,9), rand(0,9), rand(0,9)];
     var names = ["عشرات الألوف","آحاد الألوف","المئات","العشرات","الآحاد"];
@@ -765,7 +760,6 @@
     });
   }
 
-  // ٤) مختبر الآحاد والعشرات والمئات وآحاد الألوف (ثابتة كما هي)
   function renderLab4(box){
     var targetTh = rand(1,4), targetH = rand(0,5), targetT = rand(0,5), targetO = rand(0,6);
     var target = targetTh*1000 + targetH*100 + targetT*10 + targetO;
@@ -820,7 +814,6 @@
     };
   }
 
-  // ٥) التقريب إلى ١٠ و ١٠٠ و ١٠٠٠ (ثابتة كما هي)
   function renderRound(box){
     var places = [
       {p:10, label:"أقرب عشرة (١٠)", min:12, max:98},
