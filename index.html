@@ -96,7 +96,6 @@
     padding:5px 14px;margin-bottom:10px;font-size:13px;font-weight:900;color:#0f766e;
   }
 
-  /* شريط اختيار الجدول المدمج في خانة واحدة */
   .table-picker{
     display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
     background:#fff;border:2px solid #0369a1;border-radius:16px;
@@ -132,26 +131,34 @@
     text-align:center;font-size:14px;font-weight:900;padding:8px;
     border-radius:12px;margin-bottom:2px;
   }
-  .col-title.left{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff}
-  .col-title.right{background:linear-gradient(135deg,#d97706,#ea580c);color:#fff}
+  .col-title.left{background:linear-gradient(135deg,#d97706,#ea580c);color:#fff}
+  .col-title.right{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff}
   .m-btn{
-    position:relative;display:flex;align-items:center;justify-content:space-between;
-    width:100%;min-height:50px;padding:8px 12px;border-radius:14px;
+    position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;min-height:50px;padding:8px 10px;border-radius:14px;
     border:2.5px solid #cbd5e1;background:#fff;color:#0f172a;
     font-size:18px;font-weight:900;cursor:pointer;font-family:inherit;
     transition:transform .12s,box-shadow .12s,border-color .15s,background .15s;
     box-shadow:0 3px 6px rgba(15,23,42,.06);
   }
   .m-btn:active:not(:disabled){transform:scale(.97)}
-  .m-expr{direction:ltr;unicode-bidi:isolate;margin:0 auto;font-size:19px}
-  .m-num{margin:0 auto;font-size:20px}
-  .m-btn.left-card{background:linear-gradient(180deg,#f0f9ff 0%,#e0f2fe 100%);border-color:#7dd3fc;color:#0c4a6e}
-  .m-btn.right-card{background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);border-color:#fcd34d;color:#78350f}
+  .m-expr{direction:ltr;unicode-bidi:isolate;font-size:16px;font-weight:900}
+  .m-num{font-size:20px;font-weight:900}
+  .m-btn.left-card{background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);border-color:#fcd34d;color:#78350f}
+  .m-btn.right-card{background:linear-gradient(180deg,#f0f9ff 0%,#e0f2fe 100%);border-color:#7dd3fc;color:#0c4a6e}
+  .m-btn.empty-slot{
+    background:#f1f5f9 !important;border:2.5px dashed #94a3b8 !important;
+    color:#64748b !important;box-shadow:none !important;cursor:default;
+  }
   .m-btn.sel{
     border-color:#7c3aed !important;background:linear-gradient(135deg,#7c3aed,#5b21b6) !important;color:#fff !important;
     box-shadow:0 0 0 4px rgba(124,58,237,.25);transform:scale(1.03);
   }
   .m-btn.painted{color:#fff !important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .m-pill-expr{
+    background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.65);
+    padding:2px 8px;border-radius:999px;direction:ltr;unicode-bidi:isolate;font-size:14px;
+  }
   .m-badge{
     position:absolute;top:-8px;right:8px;min-width:22px;height:22px;padding:0 5px;
     border-radius:999px;font-size:11px;font-weight:900;color:#fff;
@@ -171,7 +178,7 @@
     display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px;
   }
   .btn-sort{
-    padding:12px 24px;border-radius:14px;border:none;font-size:17px;font-weight:900;
+    padding:12px 26px;border-radius:14px;border:none;font-size:17px;font-weight:900;
     cursor:pointer;font-family:inherit;background:linear-gradient(135deg,#0f766e,#0369a1);
     color:#fff;box-shadow:0 6px 14px rgba(3,105,161,.25);
   }
@@ -186,7 +193,7 @@
   .res-row.ok{background:#dcfce7;color:#14532d}
   .res-row.no{background:#fee2e2;color:#7f1d1d}
 
-  /* === باقي الألعاب === */
+  /* === باقي الألعاب (ثابتة كما هي) === */
   .eq-box{
     display:inline-flex;align-items:center;justify-content:center;gap:12px;
     direction:ltr;unicode-bidi:isolate;
@@ -290,8 +297,9 @@
     .pv-d{min-width:40px;font-size:26px;padding:5px}
     .eq-box{font-size:30px;padding:10px 14px}
     .match-grid{gap:8px}
-    .m-btn{padding:8px 8px;min-height:48px}
-    .m-expr{font-size:16px}
+    .m-btn{padding:8px 6px;min-height:48px}
+    .m-expr{font-size:14px}
+    .m-pill-expr{font-size:12px;padding:2px 6px}
   }
 </style>
 </head>
@@ -493,86 +501,82 @@
     else if(g==="round") renderRound(box);
   }
 
-  // ١) جداول الضرب — العمودان (١١ سطراً: من ٠ إلى ١٠) مع قائمة اختيار واحدة وطلاء كامل للسطر
+  // ١) جداول الضرب — العمودان (١١ سطراً: انتقال السؤال إلى جوار الجواب وبقاء مكانه فارغاً)
   function renderMulColumns(box){
     var tbl = state.mulTable;
-    var leftItems = [];
+    var exprItems = [];
     for(var i=0;i<=10;i++){
-      leftItems.push({id:i, a:i, b:tbl, ans:i*tbl});
+      exprItems.push({id:i, a:i, b:tbl, ans:i*tbl, label:ar(i)+" × "+ar(tbl)});
     }
-    var rightItems = shuffle(leftItems.map(function(x){
-      return {id:x.id, val:x.ans};
-    }));
-    var rightOrder = rightItems.map(function(x, idx){
-      return {rIdx:idx, correctAns:x.val, label:ar(x.val)};
-    });
+    var exprOrder = shuffle(exprItems); // العمود الأيمن: الأسئلة المبعثرة
+    var ansOrder = [];
+    for(var j=0;j<=10;j++){
+      ansOrder.push({slotIdx:j, correctAns:j*tbl, label:ar(j*tbl)});
+    }
+    ansOrder = shuffle(ansOrder); // العمود الأيسر: النواتج
 
-    var links = {};      // leftId -> rIdx
-    var revLinks = {};   // rIdx -> leftId
-    var selLeft = null;
-    var selRight = null;
+    var slotToExpr = {}; // slotIdx -> exprId
+    var exprToSlot = {}; // exprId -> slotIdx
+    var selExpr = null;
+    var selSlot = null;
     var graded = false;
 
-    function getPairNumber(leftId){
-      var keys = Object.keys(links).map(Number).sort(function(a,b){return a-b;});
-      return keys.indexOf(leftId);
+    function getPairNumber(slotIdx){
+      var keys = Object.keys(slotToExpr).map(Number).sort(function(a,b){return a-b;});
+      return keys.indexOf(slotIdx);
     }
 
     function draw(){
-      var linkedCount = Object.keys(links).length;
+      var linkedCount = Object.keys(slotToExpr).length;
       var selectOpts = "";
       for(var t=0;t<=10;t++){
         selectOpts += "<option value='"+t+"'"+(tbl===t?" selected":"")+">جدول الضرب ("+ar(t)+")</option>";
       }
 
-      var leftHtml = "<div class='col-title left'>جمل الضرب (١١ سطر)</div>";
-      leftItems.forEach(function(item){
-        var isLinked = links[item.id] !== undefined;
-        var pIdx = isLinked ? getPairNumber(item.id) : -1;
+      // العمود الأيمن: جمل الضرب (تنتقل إلى جوار الجواب ويبقى مكانها فارغاً)
+      var rightHtml = "<div class='col-title right'>جمل الضرب (١١ سطر)</div>";
+      exprOrder.forEach(function(item){
+        var isMoved = exprToSlot[item.id] !== undefined;
+        if(isMoved){
+          rightHtml +=
+            "<button type='button' class='m-btn empty-slot' disabled aria-label='فارغ'>" +
+              "<span style='font-size:13px'>— فارغ —</span>" +
+            "</button>";
+        } else {
+          var cls = "m-btn right-card" + (selExpr === item.id ? " sel" : "");
+          rightHtml +=
+            "<button type='button' class='"+cls+"' data-eid='"+item.id+"'>" +
+              "<span class='m-expr'>"+item.label+"</span>" +
+            "</button>";
+        }
+      });
+
+      // العمود الأيسر: النواتج (يظهر السؤال الموصول ملاصقاً للجواب داخل نفس السطر المطلي)
+      var leftHtml = "<div class='col-title left'>الناتج الصحيح</div>";
+      ansOrder.forEach(function(ansSlot){
+        var eid = slotToExpr[ansSlot.slotIdx];
+        var isLinked = eid !== undefined;
+        var exprObj = isLinked ? exprItems[eid] : null;
+        var pIdx = isLinked ? getPairNumber(ansSlot.slotIdx) : -1;
         var grad = isLinked ? PAIR_GRADS[pIdx % PAIR_GRADS.length] : "";
         var solid = isLinked ? PAIR_SOLID[pIdx % PAIR_SOLID.length] : "";
         var cls = "m-btn left-card";
         var styleStr = "";
         if(graded){
-          var chosenR = rightOrder[links[item.id]];
-          cls += (chosenR && chosenR.correctAns === item.ans) ? " res-good" : " res-bad";
-        } else if(selLeft === item.id){
+          var ok = exprObj && exprObj.ans === ansSlot.correctAns;
+          cls += ok ? " res-good" : " res-bad";
+        } else if(selSlot === ansSlot.slotIdx){
           cls += " sel";
         } else if(isLinked){
           cls += " painted";
           styleStr = "background:"+grad+";border-color:"+solid+";";
         }
         leftHtml +=
-          "<button type='button' class='"+cls+"' data-lid='"+item.id+"' style='"+styleStr+"'>" +
+          "<button type='button' class='"+cls+"' data-sid='"+ansSlot.slotIdx+"' style='"+styleStr+"'>" +
             (isLinked ? "<span class='m-badge' style='background:"+(graded?"#0f172a":solid)+"'>"+ar(pIdx+1)+"</span>" : "") +
             (isLinked && !graded ? "<span class='m-unlink'>✖ فك</span>" : "") +
-            "<span class='m-expr'>"+ar(item.a)+" × "+ar(item.b)+"</span>" +
-          "</button>";
-      });
-
-      var rightHtml = "<div class='col-title right'>الناتج الصحيح</div>";
-      rightOrder.forEach(function(r){
-        var linkedL = revLinks[r.rIdx];
-        var isLinked = linkedL !== undefined;
-        var pIdx = isLinked ? getPairNumber(linkedL) : -1;
-        var grad = isLinked ? PAIR_GRADS[pIdx % PAIR_GRADS.length] : "";
-        var solid = isLinked ? PAIR_SOLID[pIdx % PAIR_SOLID.length] : "";
-        var cls = "m-btn right-card";
-        var styleStr = "";
-        if(graded){
-          var lObj = leftItems[linkedL];
-          cls += (lObj && r.correctAns === lObj.ans) ? " res-good" : " res-bad";
-        } else if(selRight === r.rIdx){
-          cls += " sel";
-        } else if(isLinked){
-          cls += " painted";
-          styleStr = "background:"+grad+";border-color:"+solid+";";
-        }
-        rightHtml +=
-          "<button type='button' class='"+cls+"' data-rid='"+r.rIdx+"' style='"+styleStr+"'>" +
-            (isLinked ? "<span class='m-badge' style='background:"+(graded?"#0f172a":solid)+"'>"+ar(pIdx+1)+"</span>" : "") +
-            (isLinked && !graded ? "<span class='m-unlink'>✖ فك</span>" : "") +
-            "<span class='m-num'>"+r.label+"</span>" +
+            (exprObj ? "<span class='m-pill-expr'>"+exprObj.label+"</span>" : "") +
+            "<span class='m-num'>"+ansSlot.label+"</span>" +
           "</button>";
       });
 
@@ -580,14 +584,15 @@
       if(graded){
         var score = 0;
         var rows = "";
-        leftItems.forEach(function(item){
-          var chosenR = rightOrder[links[item.id]];
-          var ok = chosenR && chosenR.correctAns === item.ans;
+        ansOrder.forEach(function(ansSlot){
+          var eid = slotToExpr[ansSlot.slotIdx];
+          var exprObj = exprItems[eid];
+          var ok = exprObj && exprObj.ans === ansSlot.correctAns;
           if(ok) score++;
           rows +=
             "<div class='res-row "+(ok?"ok":"no")+"'>" +
-              "<span style='direction:ltr;unicode-bidi:isolate'>"+ar(item.a)+" × "+ar(item.b)+" = "+ar(chosenR ? chosenR.correctAns : "؟")+"</span>" +
-              "<span>"+(ok ? "✓ صحيح" : ("✗ الصحيح: "+ar(item.ans)))+"</span>" +
+              "<span style='direction:ltr;unicode-bidi:isolate'>"+(exprObj?exprObj.label:"؟")+" = "+ansSlot.label+"</span>" +
+              "<span>"+(ok ? "✓ صحيح" : ("✗ الصحيح لـ "+ansSlot.label+": "+ar(ansSlot.correctAns/tbl)))+"</span>" +
             "</div>";
         });
         resultHtml =
@@ -606,16 +611,15 @@
           "<select class='table-select' id='tblSelect'>"+selectOpts+"</select>" +
           "<button type='button' class='step-nav' id='nextTblStepBtn'>التالي ▶</button>" +
         "</div>" +
-        "<div class='q-prompt'>وصّل كل جملة ضرب بالناتج الصحيح (اضغط على الموصّل لفكّه):</div>" +
+        "<div class='q-prompt'>اختر سؤالاً من اليمين ثم وصّله بناتجه من اليسار (اضغط «✖ فك» لإرجاعه):</div>" +
         "<div class='match-status'>تم التوصيل: "+ar(linkedCount)+" / ١١</div>" +
         "<div class='match-grid'>" +
-          "<div class='match-col'>"+leftHtml+"</div>" +
           "<div class='match-col'>"+rightHtml+"</div>" +
+          "<div class='match-col'>"+leftHtml+"</div>" +
         "</div>" +
         "<div class='match-actions'>" +
           (!graded
-            ? ("<button type='button' class='btn-sort' id='sortBtn' "+(linkedCount<11?"disabled":"")+">📊 فرز النتائج ("+ar(linkedCount)+"/١١)</button>" +
-               "<button type='button' class='btn' id='clearLinksBtn'>↺ فك الكل</button>")
+            ? ("<button type='button' class='btn-sort' id='sortBtn' "+(linkedCount<11?"disabled":"")+">📊 فرز النتائج ("+ar(linkedCount)+"/١١)</button>")
             : ("<button type='button' class='btn btn-main' id='retryTblBtn'>🔄 إعادة جدول "+ar(tbl)+"</button>" +
                (tbl<10 ? "<button type='button' class='btn btn-main' id='nextTblBtn'>➡️ الجدول التالي ("+ar(tbl+1)+")</button>" : ""))) +
         "</div>" +
@@ -644,50 +648,48 @@
       }
 
       if(!graded){
-        document.querySelectorAll("[data-lid]").forEach(function(b){
+        document.querySelectorAll("[data-eid]").forEach(function(b){
           b.onclick=function(){
-            var lid = Number(b.getAttribute("data-lid"));
-            if(links[lid] !== undefined){
-              var oldR = links[lid];
-              delete links[lid]; delete revLinks[oldR];
-              soundClick(); setMsg("تم فك التوصيل — اختر إجابة أخرى",""); draw(); return;
-            }
-            selLeft = (selLeft === lid) ? null : lid;
+            var eid = Number(b.getAttribute("data-eid"));
+            if(exprToSlot[eid] !== undefined) return;
+            selExpr = (selExpr === eid) ? null : eid;
             soundClick();
-            if(selLeft !== null && selRight !== null){
-              links[selLeft] = selRight; revLinks[selRight] = selLeft;
-              selLeft = null; selRight = null;
+            if(selExpr !== null && selSlot !== null){
+              slotToExpr[selSlot] = selExpr;
+              exprToSlot[selExpr] = selSlot;
+              selExpr = null; selSlot = null;
             }
             draw();
           };
         });
-        document.querySelectorAll("[data-rid]").forEach(function(b){
+        document.querySelectorAll("[data-sid]").forEach(function(b){
           b.onclick=function(){
-            var rid = Number(b.getAttribute("data-rid"));
-            if(revLinks[rid] !== undefined){
-              var oldL = revLinks[rid];
-              delete revLinks[rid]; delete links[oldL];
-              soundClick(); setMsg("تم فك التوصيل — اختر إجابة أخرى",""); draw(); return;
+            var sid = Number(b.getAttribute("data-sid"));
+            if(slotToExpr[sid] !== undefined){
+              var oldEid = slotToExpr[sid];
+              delete slotToExpr[sid];
+              delete exprToSlot[oldEid];
+              soundClick(); setMsg("تم فك التوصيل وإرجاع السؤال لمكانه",""); draw(); return;
             }
-            selRight = (selRight === rid) ? null : rid;
+            selSlot = (selSlot === sid) ? null : sid;
             soundClick();
-            if(selLeft !== null && selRight !== null){
-              links[selLeft] = selRight; revLinks[selRight] = selLeft;
-              selLeft = null; selRight = null;
+            if(selExpr !== null && selSlot !== null){
+              slotToExpr[selSlot] = selExpr;
+              exprToSlot[selExpr] = selSlot;
+              selExpr = null; selSlot = null;
             }
             draw();
           };
         });
-        var clr = document.getElementById("clearLinksBtn");
-        if(clr) clr.onclick=function(){ links={}; revLinks={}; selLeft=null; selRight=null; setMsg("تم فك جميع التوصيلات",""); draw(); };
         var srt = document.getElementById("sortBtn");
         if(srt) srt.onclick=function(){
-          if(Object.keys(links).length < 11) return;
+          if(Object.keys(slotToExpr).length < 11) return;
           graded = true;
           var score = 0;
-          leftItems.forEach(function(item){
-            var chosenR = rightOrder[links[item.id]];
-            if(chosenR && chosenR.correctAns === item.ans) score++;
+          ansOrder.forEach(function(ansSlot){
+            var eid = slotToExpr[ansSlot.slotIdx];
+            var exprObj = exprItems[eid];
+            if(exprObj && exprObj.ans === ansSlot.correctAns) score++;
           });
           if(score >= 8){
             soundGood(); state.stars += (score === 11 ? 3 : 2);
@@ -709,7 +711,7 @@
     draw();
   }
 
-  // ٢) القسمة
+  // ٢) القسمة (ثابتة كما هي)
   function renderDiv(box){
     var divisor = rand(2,9);
     var quotient = rand(1,10);
@@ -747,7 +749,7 @@
     });
   }
 
-  // ٣) القيمة المنزلية حتى عشرات الألوف
+  // ٣) القيمة المنزلية حتى عشرات الألوف (ثابتة كما هي)
   function renderPV5(box){
     var digits = [rand(1,9), rand(0,9), rand(0,9), rand(0,9), rand(0,9)];
     var names = ["عشرات الألوف","آحاد الألوف","المئات","العشرات","الآحاد"];
@@ -794,7 +796,7 @@
     });
   }
 
-  // ٤) مختبر الآحاد والعشرات والمئات وآحاد الألوف
+  // ٤) مختبر الآحاد والعشرات والمئات وآحاد الألوف (ثابتة كما هي)
   function renderLab4(box){
     var targetTh = rand(1,4), targetH = rand(0,5), targetT = rand(0,5), targetO = rand(0,6);
     var target = targetTh*1000 + targetH*100 + targetT*10 + targetO;
@@ -849,7 +851,7 @@
     };
   }
 
-  // ٥) التقريب إلى ١٠ و ١٠٠ و ١٠٠٠
+  // ٥) التقريب إلى ١٠ و ١٠٠ و ١٠٠٠ (ثابتة كما هي)
   function renderRound(box){
     var places = [
       {p:10, label:"أقرب عشرة (١٠)", min:12, max:98},
