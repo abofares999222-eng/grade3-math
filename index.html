@@ -144,6 +144,10 @@
   .m-btn:active:not(:disabled){transform:scale(.97)}
   .m-expr{direction:ltr;unicode-bidi:isolate;font-size:16px;font-weight:900}
   .m-num{font-size:20px;font-weight:900}
+  .m-eq-full{
+    direction:ltr;unicode-bidi:isolate;
+    font-size:16px;font-weight:900;white-space:nowrap;
+  }
   .m-btn.left-card{background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);border-color:#fcd34d;color:#78350f}
   .m-btn.right-card{background:linear-gradient(180deg,#f0f9ff 0%,#e0f2fe 100%);border-color:#7dd3fc;color:#0c4a6e}
   .m-btn.empty-slot{
@@ -155,10 +159,6 @@
     box-shadow:0 0 0 4px rgba(124,58,237,.25);transform:scale(1.03);
   }
   .m-btn.painted{color:#fff !important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
-  .m-pill-expr{
-    background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.65);
-    padding:2px 8px;border-radius:999px;direction:ltr;unicode-bidi:isolate;font-size:14px;
-  }
   .m-badge{
     position:absolute;top:-8px;right:8px;min-width:22px;height:22px;padding:0 5px;
     border-radius:999px;font-size:11px;font-weight:900;color:#fff;
@@ -183,15 +183,6 @@
     color:#fff;box-shadow:0 6px 14px rgba(3,105,161,.25);
   }
   .btn-sort:disabled{background:#94a3b8;box-shadow:none;cursor:default}
-  .res-panel{
-    margin-top:14px;background:#fff;border:2.5px solid #cbd5e1;border-radius:16px;padding:12px;text-align:right;
-  }
-  .res-row{
-    display:flex;justify-content:space-between;align-items:center;gap:8px;
-    padding:6px 10px;border-radius:10px;margin-top:6px;font-size:14px;font-weight:800;
-  }
-  .res-row.ok{background:#dcfce7;color:#14532d}
-  .res-row.no{background:#fee2e2;color:#7f1d1d}
 
   /* === باقي الألعاب (ثابتة كما هي) === */
   .eq-box{
@@ -299,7 +290,7 @@
     .match-grid{gap:8px}
     .m-btn{padding:8px 6px;min-height:48px}
     .m-expr{font-size:14px}
-    .m-pill-expr{font-size:12px;padding:2px 6px}
+    .m-eq-full{font-size:13.5px}
   }
 </style>
 </head>
@@ -501,7 +492,7 @@
     else if(g==="round") renderRound(box);
   }
 
-  // ١) جداول الضرب — العمودان (١١ سطراً: انتقال السؤال إلى جوار الجواب وبقاء مكانه فارغاً)
+  // ١) جداول الضرب — العمودان (معادلة كاملة في العمود الأيسر + تصحيح مباشر بدون جدول سفلي)
   function renderMulColumns(box){
     var tbl = state.mulTable;
     var exprItems = [];
@@ -551,7 +542,7 @@
         }
       });
 
-      // العمود الأيسر: النواتج (يظهر السؤال الموصول ملاصقاً للجواب داخل نفس السطر المطلي)
+      // العمود الأيسر: النواتج (يظهر السؤال مع جوابه كمعادلة كاملة مثل: ٦ × ٢ = ١٢)
       var leftHtml = "<div class='col-title left'>الناتج الصحيح</div>";
       ansOrder.forEach(function(ansSlot){
         var eid = slotToExpr[ansSlot.slotIdx];
@@ -571,37 +562,16 @@
           cls += " painted";
           styleStr = "background:"+grad+";border-color:"+solid+";";
         }
+        var contentHtml = exprObj
+          ? ("<span class='m-eq-full'>"+exprObj.label+" = "+ansSlot.label+"</span>")
+          : ("<span class='m-num'>"+ansSlot.label+"</span>");
         leftHtml +=
           "<button type='button' class='"+cls+"' data-sid='"+ansSlot.slotIdx+"' style='"+styleStr+"'>" +
             (isLinked ? "<span class='m-badge' style='background:"+(graded?"#0f172a":solid)+"'>"+ar(pIdx+1)+"</span>" : "") +
             (isLinked && !graded ? "<span class='m-unlink'>✖ فك</span>" : "") +
-            (exprObj ? "<span class='m-pill-expr'>"+exprObj.label+"</span>" : "") +
-            "<span class='m-num'>"+ansSlot.label+"</span>" +
+            contentHtml +
           "</button>";
       });
-
-      var resultHtml = "";
-      if(graded){
-        var score = 0;
-        var rows = "";
-        ansOrder.forEach(function(ansSlot){
-          var eid = slotToExpr[ansSlot.slotIdx];
-          var exprObj = exprItems[eid];
-          var ok = exprObj && exprObj.ans === ansSlot.correctAns;
-          if(ok) score++;
-          rows +=
-            "<div class='res-row "+(ok?"ok":"no")+"'>" +
-              "<span style='direction:ltr;unicode-bidi:isolate'>"+(exprObj?exprObj.label:"؟")+" = "+ansSlot.label+"</span>" +
-              "<span>"+(ok ? "✓ صحيح" : ("✗ الصحيح لـ "+ansSlot.label+": "+ar(ansSlot.correctAns/tbl)))+"</span>" +
-            "</div>";
-        });
-        resultHtml =
-          "<div class='res-panel'>" +
-            "<div style='text-align:center;font-size:18px;font-weight:900;color:"+(score===11?"#15803d":"#0f172a")+"'>" +
-              "النتيجة النهائية لجدول "+ar(tbl)+": "+ar(score)+" / ١١" +
-            "</div>" + rows +
-          "</div>";
-      }
 
       box.innerHTML =
         "<div class='buddy'><span>✖️</span><span>جداول الضرب — العمودان</span></div>" +
@@ -622,8 +592,7 @@
             ? ("<button type='button' class='btn-sort' id='sortBtn' "+(linkedCount<11?"disabled":"")+">📊 فرز النتائج ("+ar(linkedCount)+"/١١)</button>")
             : ("<button type='button' class='btn btn-main' id='retryTblBtn'>🔄 إعادة جدول "+ar(tbl)+"</button>" +
                (tbl<10 ? "<button type='button' class='btn btn-main' id='nextTblBtn'>➡️ الجدول التالي ("+ar(tbl+1)+")</button>" : ""))) +
-        "</div>" +
-        resultHtml;
+        "</div>";
 
       var selEl = document.getElementById("tblSelect");
       if(selEl){
