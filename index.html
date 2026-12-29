@@ -89,18 +89,33 @@
     font-size:12px;font-weight:900;margin-bottom:8px;
     background:#dbeafe;color:#1e3a8a;border:1.5px solid #93c5fd;
   }
-  .q-prompt{font-size:19px;font-weight:900;margin-bottom:10px;color:#0f172a}
+  .q-prompt{font-size:18px;font-weight:900;margin-bottom:10px;color:#0f172a}
   .buddy{
     display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
     background:#fff;border:2px solid #0f766e;border-radius:999px;
     padding:5px 14px;margin-bottom:10px;font-size:13px;font-weight:900;color:#0f766e;
   }
-  .filter-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px}
-  .chip{
-    padding:6px 11px;border-radius:999px;border:2px solid #cbd5e1;
-    background:#fff;color:#0f172a;font-size:12px;font-weight:900;cursor:pointer;font-family:inherit;
+
+  /* شريط اختيار الجدول المدمج في خانة واحدة */
+  .table-picker{
+    display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+    background:#fff;border:2px solid #0369a1;border-radius:16px;
+    padding:8px 12px;max-width:460px;margin:0 auto 12px;
+    box-shadow:0 4px 10px rgba(3,105,161,.08);
   }
-  .chip.active{background:#0369a1;border-color:#0369a1;color:#fff;box-shadow:0 3px 8px rgba(3,105,161,.25)}
+  .table-picker label{font-size:14px;font-weight:900;color:#0c4a6e}
+  .table-select{
+    border:2px solid #0284c7;border-radius:12px;padding:7px 14px;
+    font-size:15px;font-weight:900;font-family:inherit;
+    background:linear-gradient(135deg,#e0f2fe,#f0f9ff);color:#0f172a;
+    cursor:pointer;min-width:155px;
+  }
+  .step-nav{
+    border:2px solid #cbd5e1;border-radius:10px;padding:6px 11px;
+    background:#f8fafc;color:#0f172a;font-size:13px;font-weight:900;
+    cursor:pointer;font-family:inherit;
+  }
+  .step-nav:active{transform:scale(.96)}
 
   /* === لعبة العمودان لجداول الضرب (١١ سطراً: من ٠ إلى ١٠) === */
   .match-status{
@@ -110,22 +125,22 @@
   }
   .match-grid{
     display:grid;grid-template-columns:1fr 1fr;gap:12px;
-    max-width:600px;margin:0 auto;align-items:start;
+    max-width:640px;margin:0 auto;align-items:start;
   }
   .match-col{display:flex;flex-direction:column;gap:8px}
   .col-title{
-    text-align:center;font-size:14px;font-weight:900;padding:7px 8px;
+    text-align:center;font-size:14px;font-weight:900;padding:8px;
     border-radius:12px;margin-bottom:2px;
   }
   .col-title.left{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff}
   .col-title.right{background:linear-gradient(135deg,#d97706,#ea580c);color:#fff}
   .m-btn{
     position:relative;display:flex;align-items:center;justify-content:space-between;
-    width:100%;min-height:48px;padding:8px 12px;border-radius:14px;
+    width:100%;min-height:50px;padding:8px 12px;border-radius:14px;
     border:2.5px solid #cbd5e1;background:#fff;color:#0f172a;
     font-size:18px;font-weight:900;cursor:pointer;font-family:inherit;
-    transition:transform .12s,box-shadow .12s,border-color .15s;
-    box-shadow:0 3px 6px rgba(15,23,42,.05);
+    transition:transform .12s,box-shadow .12s,border-color .15s,background .15s;
+    box-shadow:0 3px 6px rgba(15,23,42,.06);
   }
   .m-btn:active:not(:disabled){transform:scale(.97)}
   .m-expr{direction:ltr;unicode-bidi:isolate;margin:0 auto;font-size:19px}
@@ -133,22 +148,24 @@
   .m-btn.left-card{background:linear-gradient(180deg,#f0f9ff 0%,#e0f2fe 100%);border-color:#7dd3fc;color:#0c4a6e}
   .m-btn.right-card{background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);border-color:#fcd34d;color:#78350f}
   .m-btn.sel{
-    border-color:#7c3aed !important;background:#f3e8ff !important;color:#4c1d95 !important;
-    box-shadow:0 0 0 4px rgba(124,58,237,.22);transform:scale(1.03);
+    border-color:#7c3aed !important;background:linear-gradient(135deg,#7c3aed,#5b21b6) !important;color:#fff !important;
+    box-shadow:0 0 0 4px rgba(124,58,237,.25);transform:scale(1.03);
   }
+  .m-btn.painted{color:#fff !important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
   .m-badge{
     position:absolute;top:-8px;right:8px;min-width:22px;height:22px;padding:0 5px;
     border-radius:999px;font-size:11px;font-weight:900;color:#fff;
+    border:2px solid #fff;
     display:inline-flex;align-items:center;justify-content:center;
-    box-shadow:0 2px 5px rgba(0,0,0,.18);
+    box-shadow:0 2px 5px rgba(0,0,0,.22);
   }
   .m-unlink{
     position:absolute;top:-8px;left:6px;background:#ef4444;color:#fff;
-    border-radius:999px;font-size:10px;font-weight:900;padding:2px 6px;
-    box-shadow:0 2px 5px rgba(239,68,68,.3);
+    border:2px solid #fff;border-radius:999px;font-size:10px;font-weight:900;padding:2px 6px;
+    box-shadow:0 2px 5px rgba(239,68,68,.35);
   }
-  .m-btn.res-good{background:#dcfce7 !important;border-color:#16a34a !important;color:#14532d !important}
-  .m-btn.res-bad{background:#fee2e2 !important;border-color:#dc2626 !important;color:#7f1d1d !important}
+  .m-btn.res-good{background:linear-gradient(135deg,#16a34a,#15803d) !important;border-color:#14532d !important;color:#fff !important}
+  .m-btn.res-bad{background:linear-gradient(135deg,#dc2626,#b91c1c) !important;border-color:#7f1d1d !important;color:#fff !important}
 
   .match-actions{
     display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px;
@@ -273,7 +290,7 @@
     .pv-d{min-width:40px;font-size:26px;padding:5px}
     .eq-box{font-size:30px;padding:10px 14px}
     .match-grid{gap:8px}
-    .m-btn{padding:8px 8px;min-height:46px}
+    .m-btn{padding:8px 8px;min-height:48px}
     .m-expr{font-size:16px}
   }
 </style>
@@ -325,9 +342,22 @@
   var TOTAL_Q = 5;
   var MAX_DAYS = 4;
   var THEME_COUNT = 5;
-  var PAIR_COLORS = [
+  var PAIR_GRADS = [
+    "linear-gradient(135deg,#0284c7,#0369a1)",
+    "linear-gradient(135deg,#7c3aed,#5b21b6)",
+    "linear-gradient(135deg,#db2777,#be185d)",
+    "linear-gradient(135deg,#ea580c,#c2410c)",
+    "linear-gradient(135deg,#16a34a,#15803d)",
+    "linear-gradient(135deg,#0d9488,#0f766e)",
+    "linear-gradient(135deg,#ca8a04,#a16207)",
+    "linear-gradient(135deg,#4f46e5,#3730a3)",
+    "linear-gradient(135deg,#be123c,#9f1239)",
+    "linear-gradient(135deg,#65a30d,#4d7c0f)",
+    "linear-gradient(135deg,#9333ea,#6b21a8)"
+  ];
+  var PAIR_SOLID = [
     "#0284c7","#7c3aed","#db2777","#ea580c","#16a34a",
-    "#0d9488","#ca8a04","#4f46e5","#be123c","#15803d","#b45309"
+    "#0d9488","#ca8a04","#4f46e5","#be123c","#65a30d","#9333ea"
   ];
   var GAMES = [
     {id:"mul",   name:"جداول الضرب"},
@@ -350,7 +380,7 @@
     if(s && typeof s==="object") state = Object.assign(state, s);
   }catch(e){}
   if(!state.doneToday) state.doneToday = {};
-  if(typeof state.mulTable !== "number") state.mulTable = 2;
+  if(typeof state.mulTable !== "number" || state.mulTable < 0 || state.mulTable > 10) state.mulTable = 2;
 
   function saveState(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
   function getPlayer(){ return (state.playerName || "البطل").trim() || "البطل"; }
@@ -463,7 +493,7 @@
     else if(g==="round") renderRound(box);
   }
 
-  // ١) جداول الضرب — العمودان (١١ سطراً: من ٠ × الجدول إلى ١٠ × الجدول) مع الفك وفرز النتائج
+  // ١) جداول الضرب — العمودان (١١ سطراً: من ٠ إلى ١٠) مع قائمة اختيار واحدة وطلاء كامل للسطر
   function renderMulColumns(box){
     var tbl = state.mulTable;
     var leftItems = [];
@@ -490,16 +520,17 @@
 
     function draw(){
       var linkedCount = Object.keys(links).length;
-      var chips = "";
+      var selectOpts = "";
       for(var t=0;t<=10;t++){
-        chips += "<button type='button' class='chip"+(tbl===t?" active":"")+"' data-t='"+t+"'>جدول "+ar(t)+"</button>";
+        selectOpts += "<option value='"+t+"'"+(tbl===t?" selected":"")+">جدول الضرب ("+ar(t)+")</option>";
       }
 
       var leftHtml = "<div class='col-title left'>جمل الضرب (١١ سطر)</div>";
       leftItems.forEach(function(item){
         var isLinked = links[item.id] !== undefined;
         var pIdx = isLinked ? getPairNumber(item.id) : -1;
-        var color = isLinked ? PAIR_COLORS[pIdx % PAIR_COLORS.length] : "";
+        var grad = isLinked ? PAIR_GRADS[pIdx % PAIR_GRADS.length] : "";
+        var solid = isLinked ? PAIR_SOLID[pIdx % PAIR_SOLID.length] : "";
         var cls = "m-btn left-card";
         var styleStr = "";
         if(graded){
@@ -508,11 +539,12 @@
         } else if(selLeft === item.id){
           cls += " sel";
         } else if(isLinked){
-          styleStr = "border-color:"+color+";box-shadow:0 0 0 2px "+color+"33;";
+          cls += " painted";
+          styleStr = "background:"+grad+";border-color:"+solid+";";
         }
         leftHtml +=
           "<button type='button' class='"+cls+"' data-lid='"+item.id+"' style='"+styleStr+"'>" +
-            (isLinked ? "<span class='m-badge' style='background:"+(graded?"#334155":color)+"'>"+ar(pIdx+1)+"</span>" : "") +
+            (isLinked ? "<span class='m-badge' style='background:"+(graded?"#0f172a":solid)+"'>"+ar(pIdx+1)+"</span>" : "") +
             (isLinked && !graded ? "<span class='m-unlink'>✖ فك</span>" : "") +
             "<span class='m-expr'>"+ar(item.a)+" × "+ar(item.b)+"</span>" +
           "</button>";
@@ -523,7 +555,8 @@
         var linkedL = revLinks[r.rIdx];
         var isLinked = linkedL !== undefined;
         var pIdx = isLinked ? getPairNumber(linkedL) : -1;
-        var color = isLinked ? PAIR_COLORS[pIdx % PAIR_COLORS.length] : "";
+        var grad = isLinked ? PAIR_GRADS[pIdx % PAIR_GRADS.length] : "";
+        var solid = isLinked ? PAIR_SOLID[pIdx % PAIR_SOLID.length] : "";
         var cls = "m-btn right-card";
         var styleStr = "";
         if(graded){
@@ -532,11 +565,12 @@
         } else if(selRight === r.rIdx){
           cls += " sel";
         } else if(isLinked){
-          styleStr = "border-color:"+color+";box-shadow:0 0 0 2px "+color+"33;";
+          cls += " painted";
+          styleStr = "background:"+grad+";border-color:"+solid+";";
         }
         rightHtml +=
           "<button type='button' class='"+cls+"' data-rid='"+r.rIdx+"' style='"+styleStr+"'>" +
-            (isLinked ? "<span class='m-badge' style='background:"+(graded?"#334155":color)+"'>"+ar(pIdx+1)+"</span>" : "") +
+            (isLinked ? "<span class='m-badge' style='background:"+(graded?"#0f172a":solid)+"'>"+ar(pIdx+1)+"</span>" : "") +
             (isLinked && !graded ? "<span class='m-unlink'>✖ فك</span>" : "") +
             "<span class='m-num'>"+r.label+"</span>" +
           "</button>";
@@ -566,8 +600,12 @@
 
       box.innerHTML =
         "<div class='buddy'><span>✖️</span><span>جداول الضرب — العمودان</span></div>" +
-        "<div class='q-badge'>اختر جدول الضرب المطلوب (٠ إلى ١٠)</div>" +
-        "<div class='filter-row' id='mulChips'>"+chips+"</div>" +
+        "<div class='table-picker'>" +
+          "<button type='button' class='step-nav' id='prevTblBtn'>◀ السابق</button>" +
+          "<label for='tblSelect'>اختر الجدول:</label>" +
+          "<select class='table-select' id='tblSelect'>"+selectOpts+"</select>" +
+          "<button type='button' class='step-nav' id='nextTblStepBtn'>التالي ▶</button>" +
+        "</div>" +
         "<div class='q-prompt'>وصّل كل جملة ضرب بالناتج الصحيح (اضغط على الموصّل لفكّه):</div>" +
         "<div class='match-status'>تم التوصيل: "+ar(linkedCount)+" / ١١</div>" +
         "<div class='match-grid'>" +
@@ -583,12 +621,27 @@
         "</div>" +
         resultHtml;
 
-      document.querySelectorAll("#mulChips .chip").forEach(function(c){
-        c.onclick=function(){
-          state.mulTable = Number(c.getAttribute("data-t"));
+      var selEl = document.getElementById("tblSelect");
+      if(selEl){
+        selEl.onchange = function(){
+          state.mulTable = Number(selEl.value);
           setMsg("",""); saveState(); renderTop(); renderMulColumns(box);
         };
-      });
+      }
+      var prevBtn = document.getElementById("prevTblBtn");
+      if(prevBtn){
+        prevBtn.onclick = function(){
+          state.mulTable = (tbl === 0) ? 10 : tbl - 1;
+          setMsg("",""); saveState(); renderTop(); renderMulColumns(box);
+        };
+      }
+      var nextStepBtn = document.getElementById("nextTblStepBtn");
+      if(nextStepBtn){
+        nextStepBtn.onclick = function(){
+          state.mulTable = (tbl === 10) ? 0 : tbl + 1;
+          setMsg("",""); saveState(); renderTop(); renderMulColumns(box);
+        };
+      }
 
       if(!graded){
         document.querySelectorAll("[data-lid]").forEach(function(b){
