@@ -208,12 +208,18 @@
 
   .cross-board{
     background:#fff;border:3px solid #0f172a;border-radius:18px;
-    padding:10px;max-width:600px;margin:8px auto 10px;
+    padding:10px;max-width:640px;margin:8px auto 10px;
     box-shadow:0 6px 16px rgba(15,23,42,.08);
   }
   .cross-svg{width:100%;height:auto;display:block;border-radius:12px;background:#f8fafc}
-  .empty-hint{
-    color:#64748b;font-size:14px;font-weight:800;padding:18px 8px;
+  .empty-hint{color:#64748b;font-size:14px;font-weight:800;padding:18px 8px}
+  .row-chips{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:6px;
+    margin:6px auto 8px;max-width:620px;
+  }
+  .row-chip{
+    background:#e0f2fe;border:1.5px solid #0284c7;color:#0c4a6e;
+    border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;
   }
   .repeat-add{
     display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;
@@ -738,7 +744,7 @@
     draw();
   }
 
-  // ٢) مختبر التقاطعات التفاعلي (الطالب يبني الأعمدة الأفقية والرأسية ثم يعد النقاط ويكتب الناتج بالعداد)
+  // ٢) مختبر التقاطعات التفاعلي (ترقيم صفّي بسيط ١..ع لكل صف + ملصق مجموع كل صف)
   function renderCrossLab(box){
     var presets = [
       {r:2, c:5},
@@ -756,44 +762,49 @@
     var locked = false;
 
     function buildSvgHtml(){
-      var svgW = 560, svgH = 240;
+      var svgW = 600, svgH = 250;
       if(userR === 0 && userC === 0){
         return "<div class='empty-hint'>اضغط على أزرار «+ أفقي» و «+ عمودي» بالأعلى لرسم الشبكة ومشاهدة نقاط التقاطع</div>";
       }
-      var padX = 76, padY = 44;
-      var usableW = svgW - padX * 2;
-      var usableH = svgH - padY * 2;
+      var leftMargin = 92, rightMargin = 32, topMargin = 48, bottomMargin = 26;
+      var usableW = svgW - leftMargin - rightMargin;
+      var usableH = svgH - topMargin - bottomMargin;
       var rowYs = [], colXs = [];
       for(var r=0;r<userR;r++){
-        rowYs.push(userR === 1 ? svgH/2 : padY + (usableH/(userR-1))*r);
+        rowYs.push(userR === 1 ? topMargin + usableH/2 : topMargin + (usableH/(userR-1))*r);
       }
       for(var c=0;c<userC;c++){
-        colXs.push(userC === 1 ? svgW/2 : padX + (usableW/(userC-1))*c);
+        colXs.push(userC === 1 ? leftMargin + usableW/2 : leftMargin + (usableW/(userC-1))*c);
+      }
+
+      var guides = "";
+      if(userR > 0 && userC > 0){
+        guides += "<rect x='"+(colXs[0]-18)+"' y='"+(rowYs[0]-18)+"' width='"+((colXs[colXs.length-1]-colXs[0])+36)+"' height='"+((rowYs[rowYs.length-1]-rowYs[0])+36)+"' rx='14' fill='#ffffff' stroke='#cbd5e1' stroke-dasharray='6 6' stroke-width='1.5'/>";
       }
 
       var lines = "";
       rowYs.forEach(function(y, idx){
-        lines += "<line x1='28' y1='"+y+"' x2='"+(svgW-28)+"' y2='"+y+"' stroke='#0284c7' stroke-width='6' stroke-linecap='round' opacity='.88'/>";
-        lines += "<circle cx='24' cy='"+y+"' r='12' fill='#0369a1'/><text x='24' y='"+(y+4)+"' text-anchor='middle' fill='#fff' font-size='12' font-weight='900'>"+ar(idx+1)+"</text>";
+        lines += "<line x1='"+(leftMargin-14)+"' y1='"+y+"' x2='"+(svgW-rightMargin+12)+"' y2='"+y+"' stroke='#0284c7' stroke-width='5.5' stroke-linecap='round' opacity='.88'/>";
+        lines += "<rect x='6' y='"+(y-13)+"' width='74' height='26' rx='13' fill='#0369a1'/>";
+        lines += "<text x='43' y='"+(y+4)+"' text-anchor='middle' fill='#fff' font-size='11' font-weight='900'>صف "+ar(idx+1)+" = "+ar(userC)+"</text>";
       });
       colXs.forEach(function(x, idx){
-        lines += "<line x1='"+x+"' y1='28' x2='"+x+"' y2='"+(svgH-22)+"' stroke='#ea580c' stroke-width='6' stroke-linecap='round' opacity='.88'/>";
-        lines += "<circle cx='"+x+"' cy='22' r='12' fill='#c2410c'/><text x='"+x+"' y='26' text-anchor='middle' fill='#fff' font-size='12' font-weight='900'>"+ar(idx+1)+"</text>";
+        lines += "<line x1='"+x+"' y1='"+(topMargin-14)+"' x2='"+x+"' y2='"+(svgH-bottomMargin+10)+"' stroke='#ea580c' stroke-width='5.5' stroke-linecap='round' opacity='.88'/>";
+        lines += "<circle cx='"+x+"' cy='20' r='12' fill='#c2410c'/><text x='"+x+"' y='24' text-anchor='middle' fill='#fff' font-size='11' font-weight='900'>"+ar(idx+1)+"</text>";
       });
 
       var dots = "";
-      var k = 1;
       rowYs.forEach(function(y){
-        colXs.forEach(function(x){
-          dots += "<circle cx='"+x+"' cy='"+y+"' r='11' fill='#fef08a' stroke='#0f172a' stroke-width='2.5'/>";
+        colXs.forEach(function(x, cIdx){
+          dots += "<circle cx='"+x+"' cy='"+y+"' r='13' fill='#fef08a' opacity='.45'/>";
+          dots += "<circle cx='"+x+"' cy='"+y+"' r='10' fill='#fef08a' stroke='#0f172a' stroke-width='2.2'/>";
           if(showNums){
-            dots += "<text x='"+x+"' y='"+(y+4)+"' text-anchor='middle' fill='#0f172a' font-size='10' font-weight='900'>"+ar(k)+"</text>";
+            dots += "<text x='"+x+"' y='"+(y+4)+"' text-anchor='middle' fill='#0f172a' font-size='10' font-weight='900'>"+ar(cIdx+1)+"</text>";
           }
-          k++;
         });
       });
 
-      return "<svg class='cross-svg' viewBox='0 0 "+svgW+" "+svgH+"' role='img' aria-label='شبكة التقاطعات'>"+lines+dots+"</svg>";
+      return "<svg class='cross-svg' viewBox='0 0 "+svgW+" "+svgH+"' role='img' aria-label='شبكة التقاطعات'>"+guides+lines+dots+"</svg>";
     }
 
     function refreshBoard(){
@@ -801,8 +812,17 @@
       document.getElementById("uC").textContent = ar(userC);
       document.getElementById("crossBoard").innerHTML = buildSvgHtml();
       var totalDots = userR * userC;
-      document.getElementById("dotCountBadge").textContent = "نقاط التقاطع الآن: " + ar(totalDots);
+      document.getElementById("dotCountBadge").textContent = "مجموع التقاطعات: " + ar(totalDots);
       document.getElementById("uAnsVal").textContent = ar(userAns);
+
+      var chipsEl = document.getElementById("rowChips");
+      if(userR > 0 && userC > 0){
+        var chs = [];
+        for(var r=1;r<=userR;r++) chs.push("<span class='row-chip'>صف "+ar(r)+": "+ar(userC)+" نقاط</span>");
+        chipsEl.innerHTML = chs.join("");
+      } else {
+        chipsEl.innerHTML = "";
+      }
     }
 
     var addTerms = [];
@@ -811,11 +831,11 @@
 
     box.innerHTML =
       "<div class='buddy'><span>✨</span><span>مختبر التقاطعات (ابْنِ الشبكة بنفسك)</span></div>" +
-      "<div class='q-badge'>ضع الخطوط الأفقية والأعمدة الرأسية ثم عدّ النقاط</div>" +
+      "<div class='q-badge'>ترقيم سهل: كل صف يبدأ من ١ إلى عدد الأعمدة</div>" +
       "<div class='cross-q-bar'><span>"+ar(targetR)+" × "+ar(targetC)+" = ؟</span></div>" +
       "<div class='cross-controls'>" +
         "<div class='line-ctrl horiz'>" +
-          "<div class='line-ctrl-title' style='color:#0369a1'>🔵 خطوط أفقية (العامل الأول)</div>" +
+          "<div class='line-ctrl-title' style='color:#0369a1'>🔵 خطوط أفقية (الصفوف)</div>" +
           "<div class='line-ctrl-btns'>" +
             "<button type='button' class='line-btn add-h' id='rAdd'>+</button>" +
             "<span class='line-count' id='uR'>٠</span>" +
@@ -823,7 +843,7 @@
           "</div>" +
         "</div>" +
         "<div class='line-ctrl vert'>" +
-          "<div class='line-ctrl-title' style='color:#c2410c'>🟠 أعمدة رأسية (العامل الثاني)</div>" +
+          "<div class='line-ctrl-title' style='color:#c2410c'>🟠 أعمدة رأسية (الأعمدة)</div>" +
           "<div class='line-ctrl-btns'>" +
             "<button type='button' class='line-btn add-v' id='cAdd'>+</button>" +
             "<span class='line-count' id='uC'>٠</span>" +
@@ -831,10 +851,11 @@
           "</div>" +
         "</div>" +
       "</div>" +
-      "<div style='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:6px'>" +
-        "<span class='q-badge' id='dotCountBadge' style='margin:0;background:#fef3c7;border-color:#f59e0b;color:#78350f'>نقاط التقاطع الآن: ٠</span>" +
+      "<div style='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:4px'>" +
+        "<span class='q-badge' id='dotCountBadge' style='margin:0;background:#fef3c7;border-color:#f59e0b;color:#78350f'>مجموع التقاطعات: ٠</span>" +
         "<button type='button' class='btn' id='toggleNumBtn' style='padding:4px 10px;font-size:12px'>🔢 إخفاء/إظهار أرقام النقاط</button>" +
       "</div>" +
+      "<div class='row-chips' id='rowChips'></div>" +
       "<div class='cross-board' id='crossBoard'></div>" +
       "<div class='repeat-add' id='repBox' style='display:none'>جمع متكرر: "+repeatText+"</div>" +
       "<div class='counter-wrap'>" +
