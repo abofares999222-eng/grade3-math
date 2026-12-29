@@ -63,7 +63,7 @@
   }
   .dot.done{background:#16a34a;border-color:#15803d;color:#fff;box-shadow:0 4px 10px rgba(22,163,74,.25)}
 
-  .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
+  .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:8px;margin-top:12px}
   .tab{
     border:2px solid #cbd5e1;background:#fff;color:#0f172a;
     border-radius:14px;padding:11px 8px;font-weight:900;font-size:13px;
@@ -116,7 +116,7 @@
   }
   .step-nav:active{transform:scale(.96)}
 
-  /* === لعبة العمودان لجداول الضرب (١١ سطراً: من ٠ إلى ١٠) === */
+  /* === لعبة العمودان لجداول الضرب === */
   .match-status{
     display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
     background:#fff;border:2px solid #7c3aed;border-radius:999px;
@@ -144,10 +144,7 @@
   .m-btn:active:not(:disabled){transform:scale(.97)}
   .m-expr{direction:rtl;unicode-bidi:isolate;font-size:16px;font-weight:900}
   .m-num{font-size:20px;font-weight:900}
-  .m-eq-full{
-    direction:rtl;unicode-bidi:isolate;
-    font-size:16px;font-weight:900;white-space:nowrap;
-  }
+  .m-eq-full{direction:rtl;unicode-bidi:isolate;font-size:16px;font-weight:900;white-space:nowrap}
   .m-btn.left-card{background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);border-color:#fcd34d;color:#78350f}
   .m-btn.right-card{background:linear-gradient(180deg,#f0f9ff 0%,#e0f2fe 100%);border-color:#7dd3fc;color:#0c4a6e}
   .m-btn.empty-slot{
@@ -162,8 +159,7 @@
   .m-badge{
     position:absolute;top:-8px;right:8px;min-width:22px;height:22px;padding:0 5px;
     border-radius:999px;font-size:11px;font-weight:900;color:#fff;
-    border:2px solid #fff;
-    display:inline-flex;align-items:center;justify-content:center;
+    border:2px solid #fff;display:inline-flex;align-items:center;justify-content:center;
     box-shadow:0 2px 5px rgba(0,0,0,.22);
   }
   .m-unlink{
@@ -173,10 +169,7 @@
   }
   .m-btn.res-good{background:linear-gradient(135deg,#16a34a,#15803d) !important;border-color:#14532d !important;color:#fff !important}
   .m-btn.res-bad{background:linear-gradient(135deg,#dc2626,#b91c1c) !important;border-color:#7f1d1d !important;color:#fff !important}
-
-  .match-actions{
-    display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px;
-  }
+  .match-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
   .btn-sort{
     padding:12px 26px;border-radius:14px;border:none;font-size:17px;font-weight:900;
     cursor:pointer;font-family:inherit;background:linear-gradient(135deg,#0f766e,#0369a1);
@@ -184,7 +177,26 @@
   }
   .btn-sort:disabled{background:#94a3b8;box-shadow:none;cursor:default}
 
-  /* === باقي الألعاب (ثابتة كما هي) === */
+  /* === لعبة مختبر التقاطعات === */
+  .cross-board{
+    background:#fff;border:3px solid #0f172a;border-radius:18px;
+    padding:12px;max-width:600px;margin:10px auto 12px;
+    box-shadow:0 6px 16px rgba(15,23,42,.08);
+  }
+  .cross-svg{width:100%;height:auto;display:block;border-radius:12px;background:#f8fafc}
+  .repeat-add{
+    display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;
+    background:#fef3c7;border:2px solid #f59e0b;color:#78350f;
+    border-radius:14px;padding:8px 14px;font-size:14px;font-weight:900;
+    margin:6px auto 10px;direction:rtl;unicode-bidi:isolate;
+  }
+  .cross-legend{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:8px;
+    font-size:12px;font-weight:900;
+  }
+  .leg-item{padding:4px 10px;border-radius:999px;border:1.5px solid #cbd5e1;background:#fff}
+
+  /* === باقي الألعاب === */
   .eq-box{
     display:inline-flex;align-items:center;justify-content:center;gap:12px;
     direction:ltr;unicode-bidi:isolate;
@@ -300,7 +312,7 @@
     <div class="top-row">
       <div>
         <div class="title">تحدي الرياضيات — الصف الثالث الابتدائي</div>
-        <div class="sub">ضرب (العمودان) • قسمة • قيمة منزلية حتى عشرات الألوف • مختبر الألوف • تقريب</div>
+        <div class="sub">ضرب (العمودان) • مختبر التقاطعات • قسمة • قيمة منزلية • مختبر الألوف • تقريب</div>
       </div>
       <div class="player-box">
         <span style="font-size:13px;font-weight:900">البطل:</span>
@@ -318,7 +330,7 @@
 
   <div class="card meter-box">
     <div class="meter-row">
-      <div class="meter-title">مقياس الإتقان اليومي: <span id="progTxt">٠ / ٥</span> ألعاب</div>
+      <div class="meter-title">مقياس الإتقان اليومي: <span id="progTxt">٠ / ٦</span> ألعاب</div>
       <div class="dots" id="dots"></div>
     </div>
   </div>
@@ -360,6 +372,7 @@
   ];
   var GAMES = [
     {id:"mul",   name:"جداول الضرب"},
+    {id:"cross", name:"مختبر التقاطعات"},
     {id:"div",   name:"القسمة"},
     {id:"pv5",   name:"القيمة المنزلية"},
     {id:"lab4",  name:"مختبر الألوف"},
@@ -471,7 +484,7 @@
       "<div class='done-banner'>" +
         "<div style='font-size:44px'>🏆</div>" +
         "<div class='done-title'>أحسنت يا " + getPlayer() + "! أكملت «" + (found?found.name:"") + "»</div>" +
-        "<p style='font-weight:700;color:#334155'>" + (allDone ? "اكتملت ألعاب اليوم الخمس وحصلت على يوم مكتمل في مقياس الإتقان!" : "اختر اللعبة التالية للاستمرار في التحدي.") + "</p>" +
+        "<p style='font-weight:700;color:#334155'>" + (allDone ? "اكتملت ألعاب اليوم الست وحصلت على يوم مكتمل في مقياس الإتقان!" : "اختر اللعبة التالية للاستمرار في التحدي.") + "</p>" +
         "<div style='display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px' id='dAct'></div>" +
       "</div>";
     var act=document.getElementById("dAct");
@@ -486,12 +499,14 @@
     var box=document.getElementById("game");
     var g=state.curGame;
     if(g==="mul") renderMulColumns(box);
+    else if(g==="cross") renderCrossLab(box);
     else if(g==="div") renderDiv(box);
     else if(g==="pv5") renderPV5(box);
     else if(g==="lab4") renderLab4(box);
     else if(g==="round") renderRound(box);
   }
 
+  // ١) جداول الضرب — العمودان (محفوظ كما هو)
   function renderMulColumns(box){
     var tbl = state.mulTable;
     var exprItems = [];
@@ -677,6 +692,123 @@
     draw();
   }
 
+  // ٢) مختبر التقاطعات (صفوف أفقية × أعمدة رأسية = نقاط تقاطع + جمع متكرر)
+  function renderCrossLab(box){
+    var presets = [
+      {r:2, c:5},
+      {r:3, c:4},
+      {r:4, c:3},
+      {r:2, c:6},
+      {r:5, c:2}
+    ];
+    var cur = presets[(state.qIdx - 1) % presets.length];
+    var rows = cur.r, cols = cur.c;
+    var ans = rows * cols;
+    var showDots = true;
+    var locked = false;
+
+    var optSet = [ans];
+    var candidates = [rows + cols, ans + rows, Math.max(2, ans - cols), (rows + 1) * cols];
+    candidates.forEach(function(v){ if(optSet.length < 4 && optSet.indexOf(v) === -1) optSet.push(v); });
+    while(optSet.length < 4){ var ex = rand(4, 30); if(optSet.indexOf(ex) === -1) optSet.push(ex); }
+    optSet = shuffle(optSet);
+
+    var addTerms = [];
+    for(var i=0;i<rows;i++) addTerms.push(ar(cols));
+    var repeatText = addTerms.join(" + ") + " = " + ar(ans);
+
+    var svgW = 560, svgH = 250;
+    var padX = 76, padY = 42;
+    var usableW = svgW - padX * 2;
+    var usableH = svgH - padY * 2;
+    var rowYs = [], colXs = [];
+    for(var r=0;r<rows;r++){
+      rowYs.push(rows === 1 ? svgH/2 : padY + (usableH/(rows-1))*r);
+    }
+    for(var c=0;c<cols;c++){
+      colXs.push(cols === 1 ? svgW/2 : padX + (usableW/(cols-1))*c);
+    }
+
+    var lines = "";
+    rowYs.forEach(function(y, idx){
+      lines += "<line x1='26' y1='"+y+"' x2='"+(svgW-26)+"' y2='"+y+"' stroke='#0284c7' stroke-width='6' stroke-linecap='round' opacity='.88'/>";
+      lines += "<circle cx='22' cy='"+y+"' r='12' fill='#0369a1'/><text x='22' y='"+(y+4)+"' text-anchor='middle' fill='#fff' font-size='12' font-weight='900'>"+ar(idx+1)+"</text>";
+    });
+    colXs.forEach(function(x, idx){
+      lines += "<line x1='"+x+"' y1='26' x2='"+x+"' y2='"+(svgH-24)+"' stroke='#ea580c' stroke-width='6' stroke-linecap='round' opacity='.88'/>";
+      lines += "<circle cx='"+x+"' cy='20' r='12' fill='#c2410c'/><text x='"+x+"' y='24' text-anchor='middle' fill='#fff' font-size='12' font-weight='900'>"+ar(idx+1)+"</text>";
+    });
+
+    var dots = "";
+    if(showDots){
+      var nDot = 1;
+      rowYs.forEach(function(y){
+        colXs.forEach(function(x){
+          dots += "<circle cx='"+x+"' cy='"+y+"' r='11' fill='#fef08a' stroke='#0f172a' stroke-width='2.5'/>";
+          dots += "<text x='"+x+"' y='"+(y+4)+"' text-anchor='middle' fill='#0f172a' font-size='10' font-weight='900'>"+ar(nDot++)+"</text>";
+        });
+      });
+    }
+
+    box.innerHTML =
+      "<div class='buddy'><span>✨</span><span>مختبر التقاطعات (الضرب جمع متكرر)</span></div>" +
+      "<div class='q-badge'>"+ar(rows)+" صفوف أفقية تتقاطع مع "+ar(cols)+" أعمدة رأسية</div>" +
+      "<div class='q-prompt'>عدّ نقاط التقاطع لتعرف ناتج "+ar(rows)+" × "+ar(cols)+":</div>" +
+      "<div class='cross-legend'>" +
+        "<span class='leg-item'>🔵 خطوط أفقية: "+ar(rows)+"</span>" +
+        "<span class='leg-item'>🟠 أعمدة رأسية: "+ar(cols)+"</span>" +
+        "<span class='leg-item'>🟡 نقاط التقاطع: "+ar(ans)+"</span>" +
+      "</div>" +
+      "<div class='cross-board'>" +
+        "<svg class='cross-svg' viewBox='0 0 "+svgW+" "+svgH+"' role='img' aria-label='مخطط تقاطعات الضرب'>" +
+          lines + dots +
+        "</svg>" +
+      "</div>" +
+      "<div class='repeat-add' id='repBox' style='display:none'>جمع متكرر: "+repeatText+"</div>" +
+      "<div style='display:flex;gap:8px;justify-content:center;flex-wrap:wrap'>" +
+        "<button type='button' class='btn' id='toggleRepBtn'>➕ إظهار الجمع المتكرر</button>" +
+        "<button type='button' class='btn' id='toggleDotsBtn'>👁️ إخفاء/إظهار النقاط</button>" +
+      "</div>" +
+      "<div class='opts' id='cOpts'></div>";
+
+    document.getElementById("toggleRepBtn").onclick=function(){
+      var rb = document.getElementById("repBox");
+      rb.style.display = rb.style.display === "none" ? "inline-flex" : "none";
+    };
+    document.getElementById("toggleDotsBtn").onclick=function(){
+      showDots = !showDots;
+      var svg = box.querySelector(".cross-svg");
+      var newDots = "";
+      if(showDots){
+        var k = 1;
+        rowYs.forEach(function(y){
+          colXs.forEach(function(x){
+            newDots += "<circle cx='"+x+"' cy='"+y+"' r='11' fill='#fef08a' stroke='#0f172a' stroke-width='2.5'/>";
+            newDots += "<text x='"+x+"' y='"+(y+4)+"' text-anchor='middle' fill='#0f172a' font-size='10' font-weight='900'>"+ar(k++)+"</text>";
+          });
+        });
+      }
+      svg.innerHTML = lines + newDots;
+    };
+
+    var optsEl = document.getElementById("cOpts");
+    optSet.forEach(function(val){
+      var b = document.createElement("button"); b.type="button"; b.className="opt"; b.textContent=ar(val);
+      b.onclick=function(){
+        if(locked) return;
+        if(val === ans){
+          locked = true;
+          document.getElementById("repBox").style.display = "inline-flex";
+          handleAnswer(true, b);
+        } else {
+          handleAnswer(false, b);
+        }
+      };
+      optsEl.appendChild(b);
+    });
+  }
+
+  // ٣) القسمة
   function renderDiv(box){
     var divisor = rand(2,9);
     var quotient = rand(1,10);
@@ -714,6 +846,7 @@
     });
   }
 
+  // ٤) القيمة المنزلية حتى عشرات الألوف
   function renderPV5(box){
     var digits = [rand(1,9), rand(0,9), rand(0,9), rand(0,9), rand(0,9)];
     var names = ["عشرات الألوف","آحاد الألوف","المئات","العشرات","الآحاد"];
@@ -760,6 +893,7 @@
     });
   }
 
+  // ٥) مختبر الآحاد والعشرات والمئات وآحاد الألوف
   function renderLab4(box){
     var targetTh = rand(1,4), targetH = rand(0,5), targetT = rand(0,5), targetO = rand(0,6);
     var target = targetTh*1000 + targetH*100 + targetT*10 + targetO;
@@ -814,6 +948,7 @@
     };
   }
 
+  // ٦) التقريب إلى ١٠ و ١٠٠ و ١٠٠٠
   function renderRound(box){
     var places = [
       {p:10, label:"أقرب عشرة (١٠)", min:12, max:98},
