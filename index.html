@@ -177,72 +177,6 @@
   }
   .btn-sort:disabled{background:#94a3b8;box-shadow:none;cursor:default}
 
-  /* === لعبة ١: بطاقة المعلم الصغير (تحدي ١٠ ثوانٍ) === */
-  .timer-pill{
-    display:inline-flex;align-items:center;gap:6px;
-    background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;
-    padding:6px 14px;border-radius:999px;font-size:15px;font-weight:900;
-    box-shadow:0 4px 10px rgba(234,88,12,.25);margin-bottom:8px;
-  }
-  .timer-pill.urgent{background:linear-gradient(135deg,#dc2626,#991b1b)}
-  .mini-board{
-    background:#fff;border:3px solid #0284c7;border-radius:20px;
-    padding:12px;max-width:560px;margin:6px auto 12px;
-    box-shadow:0 8px 18px rgba(2,132,199,.14);
-  }
-  .mini-svg{width:100%;height:auto;display:block;border-radius:14px;background:#f0f9ff}
-  .vs-opts{
-    display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;
-    max-width:620px;margin:12px auto 0;
-  }
-  .vs-tag{font-weight:900;color:#64748b;font-size:15px;padding:0 4px}
-  .vs-btn{
-    padding:14px 10px;border-radius:16px;border:3px solid #0284c7;
-    background:linear-gradient(180deg,#fff 0%,#e0f2fe 100%);
-    color:#0c4a6e;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit;
-    box-shadow:0 4px 10px rgba(2,132,199,.12);
-  }
-  .vs-btn.good{background:linear-gradient(135deg,#16a34a,#15803d) !important;border-color:#14532d !important;color:#fff !important}
-  .vs-btn.bad{background:linear-gradient(135deg,#dc2626,#b91c1c) !important;border-color:#7f1d1d !important;color:#fff !important}
-
-  /* === لعبة ٢: المصمم المعماري (عكس السؤال) === */
-  .arch-banner{
-    display:inline-flex;align-items:center;gap:10px;
-    background:linear-gradient(135deg,#1d4ed8,#0369a1);color:#fff;
-    padding:10px 22px;border-radius:999px;font-size:21px;font-weight:900;
-    box-shadow:0 6px 14px rgba(29,78,216,.24);margin-bottom:10px;
-  }
-  .arch-badge{
-    background:#fde047;color:#0f172a;padding:3px 12px;border-radius:999px;font-size:18px;
-  }
-  .arch-controls{
-    display:grid;grid-template-columns:1fr 1fr;gap:10px;
-    max-width:560px;margin:0 auto 10px;
-  }
-  .arch-ctrl{
-    border-radius:14px;padding:10px;border:2.5px solid #1d4ed8;background:#eff6ff;
-    display:flex;flex-direction:column;gap:6px;align-items:center;
-  }
-  .arch-btn{
-    min-width:44px;height:40px;border-radius:10px;border:2px solid #0f172a;
-    background:#fff;color:#0f172a;font-size:20px;font-weight:900;cursor:pointer;font-family:inherit;
-  }
-  .arch-btn.add{background:#1d4ed8;color:#fff;border-color:#1e3a8a}
-  .blueprint{
-    background:linear-gradient(180deg,#1e3a8a 0%,#1d4ed8 100%);
-    border:3px solid #0f172a;border-radius:18px;padding:10px;
-    max-width:600px;margin:8px auto 12px;box-shadow:0 8px 18px rgba(15,23,42,.18);
-  }
-  .blueprint-svg{width:100%;height:auto;display:block;border-radius:12px;background:#1e40af}
-  .arch-stats{
-    display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:10px;
-    font-size:13px;font-weight:900;
-  }
-  .arch-chip{
-    background:#fff;border:2px solid #f59e0b;color:#92400e;
-    border-radius:999px;padding:4px 12px;
-  }
-
   /* === لعبة مختبر التقاطعات التفاعلي (تقاطعات فقط حتى ١٢) === */
   .cross-q-bar{
     display:inline-flex;align-items:center;justify-content:center;gap:10px;
@@ -411,9 +345,7 @@
     .m-btn{padding:8px 6px;min-height:48px}
     .m-expr{font-size:14px}
     .m-eq-full{font-size:13.5px}
-    .cross-controls,.arch-controls{grid-template-columns:1fr}
-    .vs-opts{grid-template-columns:1fr}
-    .vs-tag{display:none}
+    .cross-controls{grid-template-columns:1fr}
   }
 </style>
 </head>
@@ -423,7 +355,7 @@
     <div class="top-row">
       <div>
         <div class="title">تحدي الرياضيات — الصف الثالث الابتدائي</div>
-        <div class="sub">ضرب (العمودان) • المعلم الصغير • المصمم المعماري • مختبر التقاطعات • قسمة • قيمة منزلية • تقريب</div>
+        <div class="sub">ضرب (العمودان) • مختبر التقاطعات • قسمة • قيمة منزلية • مختبر الألوف • تقريب</div>
       </div>
       <div class="player-box">
         <span style="font-size:13px;font-weight:900">البطل:</span>
@@ -441,7 +373,7 @@
 
   <div class="card meter-box">
     <div class="meter-row">
-      <div class="meter-title">مقياس الإتقان اليومي: <span id="progTxt">٠ / ٨</span> ألعاب</div>
+      <div class="meter-title">مقياس الإتقان اليومي: <span id="progTxt">٠ / ٦</span> ألعاب</div>
       <div class="dots" id="dots"></div>
     </div>
   </div>
@@ -483,17 +415,12 @@
   ];
   var GAMES = [
     {id:"mul",   name:"جداول الضرب"},
-    {id:"mini",  name:"المعلم الصغير"},
-    {id:"arch",  name:"المصمم المعماري"},
     {id:"cross", name:"مختبر التقاطعات"},
     {id:"div",   name:"القسمة"},
     {id:"pv5",   name:"القيمة المنزلية"},
     {id:"lab4",  name:"مختبر الألوف"},
     {id:"round", name:"التقريب"}
   ];
-
-  var activeTimer = null;
-  function clearTimer(){ if(activeTimer){ clearInterval(activeTimer); activeTimer = null; } }
 
   function ar(n){ return String(n).replace(/\d/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
   function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
@@ -509,6 +436,7 @@
   }catch(e){}
   if(!state.doneToday) state.doneToday = {};
   if(typeof state.mulTable !== "number" || state.mulTable < 0 || state.mulTable > 10) state.mulTable = 2;
+  if(!GAMES.some(function(g){return g.id === state.curGame;})) state.curGame = "mul";
 
   function saveState(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
   function getPlayer(){ return (state.playerName || "البطل").trim() || "البطل"; }
@@ -555,13 +483,12 @@
       var b=document.createElement("button"); b.type="button";
       b.className="tab"+(state.curGame===g.id?" active":"")+(state.doneToday[g.id]?" ok":"");
       b.textContent=(state.doneToday[g.id]?"✓ ":"")+g.name;
-      b.onclick=function(){ clearTimer(); state.curGame=g.id; state.qIdx=1; state.lives=3; setMsg("",""); saveState(); renderTop(); renderGame(); };
+      b.onclick=function(){ state.curGame=g.id; state.qIdx=1; state.lives=3; setMsg("",""); saveState(); renderTop(); renderGame(); };
       tabs.appendChild(b);
     });
   }
 
   function handleAnswer(isRight, btn){
-    clearTimer();
     if(isRight){
       soundGood(); state.stars+=1;
       if(btn) btn.classList.add("good");
@@ -586,7 +513,6 @@
   }
 
   function completeGame(){
-    clearTimer();
     var id = state.curGame;
     state.doneToday[id] = true;
     var allDone = GAMES.every(function(g){return !!state.doneToday[g.id];});
@@ -602,7 +528,7 @@
       "<div class='done-banner'>" +
         "<div style='font-size:44px'>🏆</div>" +
         "<div class='done-title'>أحسنت يا " + getPlayer() + "! أكملت «" + (found?found.name:"") + "»</div>" +
-        "<p style='font-weight:700;color:#334155'>" + (allDone ? "اكتملت ألعاب اليوم وحصلت على يوم مكتمل في مقياس الإتقان!" : "اختر اللعبة التالية للاستمرار في التحدي.") + "</p>" +
+        "<p style='font-weight:700;color:#334155'>" + (allDone ? "اكتملت ألعاب اليوم الست وحصلت على يوم مكتمل في مقياس الإتقان!" : "اختر اللعبة التالية للاستمرار في التحدي.") + "</p>" +
         "<div style='display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px' id='dAct'></div>" +
       "</div>";
     var act=document.getElementById("dAct");
@@ -613,13 +539,10 @@
   }
 
   function renderGame(){
-    clearTimer();
     applyTheme();
     var box=document.getElementById("game");
     var g=state.curGame;
     if(g==="mul") renderMulColumns(box);
-    else if(g==="mini") renderMiniTeacher(box);
-    else if(g==="arch") renderArchitect(box);
     else if(g==="cross") renderCrossLab(box);
     else if(g==="div") renderDiv(box);
     else if(g==="pv5") renderPV5(box);
@@ -813,153 +736,7 @@
     draw();
   }
 
-  // ٢) لعبة مستقلة: بطاقة المعلم الصغير (محفوظ كما هو)
-  function renderMiniTeacher(box){
-    var cases = [
-      {r:2, c:3},
-      {r:3, c:2},
-      {r:2, c:4},
-      {r:4, c:2},
-      {r:3, c:4}
-    ];
-    var cur = cases[(state.qIdx - 1) % cases.length];
-    var total = cur.r * cur.c;
-    var rightTxt = ar(cur.r) + " صفوف × " + ar(cur.c) + " أعمدة = " + ar(total);
-    var wrongTxt = ar(cur.c) + " صفوف × " + ar(cur.r) + " أعمدة = " + ar(total);
-    var choices = shuffle([
-      {txt:rightTxt, ok:true},
-      {txt:wrongTxt, ok:false}
-    ]);
-
-    var svgW = 540, svgH = 220;
-    var rowYs = [], colXs = [];
-    for(var r=0;r<cur.r;r++) rowYs.push(cur.r===1 ? 110 : 52 + ((svgH-96)/(cur.r-1))*r);
-    for(var c=0;c<cur.c;c++) colXs.push(cur.c===1 ? 270 : 95 + ((svgW-190)/(cur.c-1))*c);
-
-    var svgParts = "";
-    rowYs.forEach(function(y){ svgParts += "<line x1='38' y1='"+y+"' x2='"+(svgW-38)+"' y2='"+y+"' stroke='#0284c7' stroke-width='6' stroke-linecap='round'/>"; });
-    colXs.forEach(function(x){ svgParts += "<line x1='"+x+"' y1='26' x2='"+x+"' y2='"+(svgH-24)+"' stroke='#ea580c' stroke-width='6' stroke-linecap='round'/>"; });
-    rowYs.forEach(function(y){
-      colXs.forEach(function(x){
-        svgParts += "<circle cx='"+x+"' cy='"+y+"' r='16' fill='#fef08a' opacity='.5'/>";
-        svgParts += "<circle cx='"+x+"' cy='"+y+"' r='11' fill='#fef08a' stroke='#0f172a' stroke-width='2.5'/>";
-      });
-    });
-
-    var leftSec = 10;
-    var locked = false;
-
-    box.innerHTML =
-      "<div class='buddy'><span>🎓</span><span>بطاقة المعلم الصغير (تحدي ١٠ ثوانٍ)</span></div>" +
-      "<div><span class='timer-pill' id='tPill'>⏱️ ١٠ ثوانٍ</span></div>" +
-      "<div class='q-prompt'>ميّز بين «عدد الصفوف» و«عدد الأعمدة» واختر الجملة الصحيحة:</div>" +
-      "<div class='mini-board'><svg class='mini-svg' viewBox='0 0 "+svgW+" "+svgH+"'>"+svgParts+"</svg></div>" +
-      "<div class='vs-opts'>" +
-        "<button type='button' class='vs-btn' data-ok='"+choices[0].ok+"'>"+choices[0].txt+"</button>" +
-        "<span class='vs-tag'>VS</span>" +
-        "<button type='button' class='vs-btn' data-ok='"+choices[1].ok+"'>"+choices[1].txt+"</button>" +
-      "</div>";
-
-    var tPill = document.getElementById("tPill");
-    activeTimer = setInterval(function(){
-      if(locked) return;
-      leftSec--;
-      tPill.textContent = "⏱️ " + ar(Math.max(0, leftSec)) + " ثوانٍ";
-      if(leftSec <= 3) tPill.classList.add("urgent");
-      if(leftSec <= 0){
-        locked = true;
-        handleAnswer(false, null);
-      }
-    }, 1000);
-
-    box.querySelectorAll(".vs-btn").forEach(function(btn){
-      btn.onclick = function(){
-        if(locked) return;
-        locked = true;
-        var ok = btn.getAttribute("data-ok") === "true";
-        handleAnswer(ok, btn);
-      };
-    });
-  }
-
-  // ٣) لعبة مستقلة: المصمم المعماري (محفوظ كما هو)
-  function renderArchitect(box){
-    var targets = [12, 16, 18, 20, 24];
-    var targetDots = targets[(state.qIdx - 1) % targets.length];
-    var rows = 0, cols = 0, locked = false;
-
-    function drawBlue(){
-      var svgW = 560, svgH = 230;
-      var total = rows * cols;
-      document.getElementById("aR").textContent = ar(rows);
-      document.getElementById("aC").textContent = ar(cols);
-      document.getElementById("aTotal").textContent = "نقاط التقاطع: " + ar(total);
-      document.getElementById("aEq").textContent = rows && cols ? (ar(rows)+" × "+ar(cols)+" = "+ar(total)) : "اختر صفوفاً وأعمدة";
-
-      var gridBg = "";
-      for(var gx=40;gx<svgW;gx+=40) gridBg += "<line x1='"+gx+"' y1='0' x2='"+gx+"' y2='"+svgH+"' stroke='#93c5fd' stroke-opacity='.22' stroke-width='1'/>";
-      for(var gy=40;gy<svgH;gy+=40) gridBg += "<line x1='0' y1='"+gy+"' x2='"+svgW+"' y2='"+gy+"' stroke='#93c5fd' stroke-opacity='.22' stroke-width='1'/>";
-
-      var rowYs = [], colXs = [];
-      for(var r=0;r<rows;r++) rowYs.push(rows===1 ? 115 : 44 + ((svgH-88)/(rows-1))*r);
-      for(var c=0;c<cols;c++) colXs.push(cols===1 ? 280 : 76 + ((svgW-152)/(cols-1))*c);
-
-      var lines = "";
-      rowYs.forEach(function(y){ lines += "<line x1='24' y1='"+y+"' x2='"+(svgW-24)+"' y2='"+y+"' stroke='#fde047' stroke-width='5' stroke-linecap='round'/>"; });
-      colXs.forEach(function(x){ lines += "<line x1='"+x+"' y1='22' x2='"+x+"' y2='"+(svgH-22)+"' stroke='#38bdf8' stroke-width='5' stroke-linecap='round'/>"; });
-
-      var dots = "";
-      rowYs.forEach(function(y){
-        colXs.forEach(function(x){
-          dots += "<circle cx='"+x+"' cy='"+y+"' r='10' fill='#f59e0b' stroke='#fff' stroke-width='2.2'/>";
-        });
-      });
-
-      document.getElementById("blueSvg").innerHTML = gridBg + lines + dots;
-    }
-
-    box.innerHTML =
-      "<div class='buddy'><span>📐</span><span>المصمم المعماري (عكس السؤال)</span></div>" +
-      "<div class='arch-banner'><span>ارسم مخططاً يعطي</span><span class='arch-badge'>"+ar(targetDots)+" نقطة تقاطع</span></div>" +
-      "<div class='arch-controls'>" +
-        "<div class='arch-ctrl'>" +
-          "<div style='font-weight:900;color:#1e3a8a'>صفوف أفقية</div>" +
-          "<div style='display:flex;gap:8px;align-items:center'>" +
-            "<button type='button' class='arch-btn add' id='arP'>+</button>" +
-            "<span style='font-size:22px;font-weight:900' id='aR'>٠</span>" +
-            "<button type='button' class='arch-btn' id='arM'>−</button>" +
-          "</div>" +
-        "</div>" +
-        "<div class='arch-ctrl'>" +
-          "<div style='font-weight:900;color:#1e3a8a'>أعمدة رأسية</div>" +
-          "<div style='display:flex;gap:8px;align-items:center'>" +
-            "<button type='button' class='arch-btn add' id='acP'>+</button>" +
-            "<span style='font-size:22px;font-weight:900' id='aC'>٠</span>" +
-            "<button type='button' class='arch-btn' id='acM'>−</button>" +
-          "</div>" +
-        "</div>" +
-      "</div>" +
-      "<div class='arch-stats'>" +
-        "<span class='arch-chip' id='aTotal'>نقاط التقاطع: ٠</span>" +
-        "<span class='arch-chip' id='aEq'>اختر صفوفاً وأعمدة</span>" +
-      "</div>" +
-      "<div class='blueprint'><svg class='blueprint-svg' id='blueSvg' viewBox='0 0 560 230'></svg></div>" +
-      "<button type='button' class='cnt-check' id='archChk'>✓ اعتماد المخطط</button>";
-
-    drawBlue();
-    document.getElementById("arP").onclick=function(){ if(!locked && rows<8){ rows++; soundClick(); drawBlue(); } };
-    document.getElementById("arM").onclick=function(){ if(!locked && rows>0){ rows--; soundClick(); drawBlue(); } };
-    document.getElementById("acP").onclick=function(){ if(!locked && cols<8){ cols++; soundClick(); drawBlue(); } };
-    document.getElementById("acM").onclick=function(){ if(!locked && cols>0){ cols--; soundClick(); drawBlue(); } };
-    document.getElementById("archChk").onclick=function(){
-      if(locked) return;
-      var ok = (rows * cols) === targetDots && rows > 0 && cols > 0;
-      if(ok) locked = true;
-      handleAnswer(ok, document.getElementById("archChk"));
-    };
-  }
-
-  // ٤) مختبر التقاطعات التفاعلي (تقاطعات فقط بدون أرقام + حد أقصى ١٢ أفقياً ورأسياً)
+  // ٢) مختبر التقاطعات التفاعلي (تقاطعات فقط بدون أرقام + حد أقصى ١٢ أفقياً ورأسياً)
   function renderCrossLab(box){
     var presets = [
       {r:2,c:5},
@@ -1052,7 +829,7 @@
     };
   }
 
-  // ٥) القسمة
+  // ٣) القسمة
   function renderDiv(box){
     var divisor = rand(2,9), quotient = rand(1,10), dividend = divisor * quotient;
     var options = [quotient];
@@ -1068,7 +845,7 @@
     });
   }
 
-  // ٦) القيمة المنزلية
+  // ٤) القيمة المنزلية
   function renderPV5(box){
     var digits=[rand(1,9),rand(0,9),rand(0,9),rand(0,9),rand(0,9)], names=["عشرات الألوف","آحاد الألوف","المئات","العشرات","الآحاد"], mults=[10000,1000,100,10,1];
     var pick=rand(0,4), dVal=digits[pick], ans=dVal*mults[pick], optSet=[ans];
@@ -1083,7 +860,7 @@
     optSet.forEach(function(val){ var b=document.createElement("button"); b.type="button"; b.className="opt"; b.textContent=ar(val.toLocaleString("en-US")); b.onclick=function(){ if(locked) return; if(val===ans){ locked=true; handleAnswer(true,b); } else handleAnswer(false,b); }; optsEl.appendChild(b); });
   }
 
-  // ٧) مختبر الألوف
+  // ٥) مختبر الألوف
   function renderLab4(box){
     var targetTh=rand(1,4), targetH=rand(0,5), targetT=rand(0,5), targetO=rand(0,6), target=targetTh*1000+targetH*100+targetT*10+targetO, cTh=0,cH=0,cT=0,cO=0;
     box.innerHTML="<div class='buddy'><span>🧪</span><span>مختبر الآحاد والعشرات والمئات وآحاد الألوف</span></div><div class='q-badge'>ابنِ العدد المطلوب باستخدام النماذج</div><div class='lab-target'>العدد المطلوب: "+ar(target.toLocaleString("en-US"))+"</div><div class='lab-table'><div class='lab-hdr h-o'>آحاد (<span id='lO'>٠</span>)</div><div class='lab-hdr h-t'>عشرات (<span id='lT'>٠</span>)</div><div class='lab-hdr h-h'>مئات (<span id='lH'>٠</span>)</div><div class='lab-hdr h-th'>آحاد ألوف (<span id='lTh'>٠</span>)</div><div class='lab-body b-o' id='bO'></div><div class='lab-body b-t' id='bT'></div><div class='lab-body b-h' id='bH'></div><div class='lab-body b-th' id='bTh'></div></div><div class='lab-btns'><div class='lab-col-btn'><button type='button' class='add-o' id='oP'>+ آحاد</button><button type='button' id='oM'>− آحاد</button></div><div class='lab-col-btn'><button type='button' class='add-t' id='tP'>+ عشرة</button><button type='button' id='tM'>− عشرة</button></div><div class='lab-col-btn'><button type='button' class='add-h' id='hP'>+ مئة</button><button type='button' id='hM'>− مئة</button></div><div class='lab-col-btn'><button type='button' class='add-th' id='thP'>+ ألف</button><button type='button' id='thM'>− ألف</button></div></div><button class='cnt-check' id='labChk' type='button'>✓ تحقق من العدد</button>";
@@ -1096,7 +873,7 @@
     document.getElementById("labChk").onclick=function(){ handleAnswer((cTh*1000+cH*100+cT*10+cO)===target, document.getElementById("labChk")); };
   }
 
-  // ٨) التقريب
+  // ٦) التقريب
   function renderRound(box){
     var places=[{p:10,label:"أقرب عشرة (١٠)",min:12,max:98},{p:100,label:"أقرب مئة (١٠٠)",min:112,max:989},{p:1000,label:"أقرب ألف (١٠٠٠)",min:1120,max:8890}];
     var cfg=places[(state.qIdx-1)%3], n=rand(cfg.min,cfg.max), ans=Math.round(n/cfg.p)*cfg.p, down=Math.floor(n/cfg.p)*cfg.p, up=down+cfg.p, str=String(n), spotIdx=str.length-String(cfg.p).length, helperIdx=spotIdx+1;
