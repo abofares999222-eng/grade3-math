@@ -116,7 +116,7 @@
   }
   .step-nav:active{transform:scale(.96)}
 
-  /* === لعبة العمودان لجداول الضرب === */
+  /* === لعبة العمودان (لجداول الضرب ولـ قسمة العمودان) === */
   .match-status{
     display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
     background:#fff;border:2px solid #7c3aed;border-radius:999px;
@@ -133,6 +133,8 @@
   }
   .col-title.left{background:linear-gradient(135deg,#d97706,#ea580c);color:#fff}
   .col-title.right{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff}
+  .col-title.div-left{background:linear-gradient(135deg,#059669,#047857);color:#fff}
+  .col-title.div-right{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff}
   .m-btn{
     position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
     width:100%;min-height:50px;padding:8px 10px;border-radius:14px;
@@ -147,6 +149,8 @@
   .m-eq-full{direction:rtl;unicode-bidi:isolate;font-size:16px;font-weight:900;white-space:nowrap}
   .m-btn.left-card{background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);border-color:#fcd34d;color:#78350f}
   .m-btn.right-card{background:linear-gradient(180deg,#f0f9ff 0%,#e0f2fe 100%);border-color:#7dd3fc;color:#0c4a6e}
+  .m-btn.div-left-card{background:linear-gradient(180deg,#ecfdf5 0%,#d1fae5 100%);border-color:#6ee7b7;color:#065f46}
+  .m-btn.div-right-card{background:linear-gradient(180deg,#f5f3ff 0%,#ede9fe 100%);border-color:#c4b5fd;color:#4c1d95}
   .m-btn.empty-slot{
     background:#f1f5f9 !important;border:2.5px dashed #94a3b8 !important;
     color:#64748b !important;box-shadow:none !important;cursor:default;
@@ -355,7 +359,7 @@
     <div class="top-row">
       <div>
         <div class="title">تحدي الرياضيات — الصف الثالث الابتدائي</div>
-        <div class="sub">ضرب (العمودان) • مختبر التقاطعات • قسمة • قيمة منزلية • مختبر الألوف • تقريب</div>
+        <div class="sub">ضرب (العمودان) • مختبر التقاطعات • قسمة العمودان • القسمة • قيمة منزلية • مختبر الألوف • تقريب</div>
       </div>
       <div class="player-box">
         <span style="font-size:13px;font-weight:900">البطل:</span>
@@ -373,7 +377,7 @@
 
   <div class="card meter-box">
     <div class="meter-row">
-      <div class="meter-title">مقياس الإتقان اليومي: <span id="progTxt">٠ / ٦</span> ألعاب</div>
+      <div class="meter-title">مقياس الإتقان اليومي: <span id="progTxt">٠ / ٧</span> ألعاب</div>
       <div class="dots" id="dots"></div>
     </div>
   </div>
@@ -416,6 +420,7 @@
   var GAMES = [
     {id:"mul",   name:"جداول الضرب"},
     {id:"cross", name:"مختبر التقاطعات"},
+    {id:"divc",  name:"قسمة العمودان"},
     {id:"div",   name:"القسمة"},
     {id:"pv5",   name:"القيمة المنزلية"},
     {id:"lab4",  name:"مختبر الألوف"},
@@ -427,7 +432,7 @@
   function shuffle(arr){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=rand(0,i),t=a[i];a[i]=a[j];a[j]=t; } return a; }
 
   function defaultState(){
-    return {playerName:"البطل",stars:0,days:0,lives:3,qIdx:1,sound:true,curGame:"mul",doneToday:{},mulTable:2};
+    return {playerName:"البطل",stars:0,days:0,lives:3,qIdx:1,sound:true,curGame:"mul",doneToday:{},mulTable:2,divTable:6};
   }
   var state = defaultState();
   try{
@@ -436,6 +441,7 @@
   }catch(e){}
   if(!state.doneToday) state.doneToday = {};
   if(typeof state.mulTable !== "number" || state.mulTable < 0 || state.mulTable > 10) state.mulTable = 2;
+  if(typeof state.divTable !== "number" || state.divTable < 1 || state.divTable > 10) state.divTable = 6;
   if(!GAMES.some(function(g){return g.id === state.curGame;})) state.curGame = "mul";
 
   function saveState(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
@@ -469,7 +475,13 @@
     document.getElementById("st").textContent = "⭐ " + ar(state.stars);
     document.getElementById("hp").textContent = "❤️ " + ar(state.lives);
     document.getElementById("dy").textContent = "📅 اليوم " + ar(state.days) + " / " + ar(MAX_DAYS);
-    document.getElementById("qn").textContent = state.curGame === "mul" ? ("جدول " + ar(state.mulTable) + " (١١ سطر)") : ("سؤال " + ar(state.qIdx) + " / " + ar(TOTAL_Q));
+    if(state.curGame === "mul"){
+      document.getElementById("qn").textContent = "جدول " + ar(state.mulTable) + " (١١ سطر)";
+    } else if(state.curGame === "divc"){
+      document.getElementById("qn").textContent = "قسمة " + ar(state.divTable) + " (١٠ أسطر)";
+    } else {
+      document.getElementById("qn").textContent = "سؤال " + ar(state.qIdx) + " / " + ar(TOTAL_Q);
+    }
     document.getElementById("snd").textContent = state.sound ? "🔊 الصوت: يعمل" : "🔇 الصوت: صامت";
     var doneCount = GAMES.filter(function(g){return !!state.doneToday[g.id];}).length;
     document.getElementById("progTxt").textContent = ar(doneCount) + " / " + ar(GAMES.length);
@@ -528,7 +540,7 @@
       "<div class='done-banner'>" +
         "<div style='font-size:44px'>🏆</div>" +
         "<div class='done-title'>أحسنت يا " + getPlayer() + "! أكملت «" + (found?found.name:"") + "»</div>" +
-        "<p style='font-weight:700;color:#334155'>" + (allDone ? "اكتملت ألعاب اليوم الست وحصلت على يوم مكتمل في مقياس الإتقان!" : "اختر اللعبة التالية للاستمرار في التحدي.") + "</p>" +
+        "<p style='font-weight:700;color:#334155'>" + (allDone ? "اكتملت ألعاب اليوم السبع وحصلت على يوم مكتمل في مقياس الإتقان!" : "اختر اللعبة التالية للاستمرار في التحدي.") + "</p>" +
         "<div style='display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px' id='dAct'></div>" +
       "</div>";
     var act=document.getElementById("dAct");
@@ -544,6 +556,7 @@
     var g=state.curGame;
     if(g==="mul") renderMulColumns(box);
     else if(g==="cross") renderCrossLab(box);
+    else if(g==="divc") renderDivColumns(box);
     else if(g==="div") renderDiv(box);
     else if(g==="pv5") renderPV5(box);
     else if(g==="lab4") renderLab4(box);
@@ -736,7 +749,7 @@
     draw();
   }
 
-  // ٢) مختبر التقاطعات التفاعلي (تقاطعات فقط بدون أرقام + حد أقصى ١٢ أفقياً ورأسياً)
+  // ٢) مختبر التقاطعات التفاعلي (محفوظ كما هو)
   function renderCrossLab(box){
     var presets = [
       {r:2,c:5},
@@ -829,7 +842,194 @@
     };
   }
 
-  // ٣) القسمة
+  // ٣) اللعبة السابعة الجديدة: قسمة العمودان (١٠ أسطر: من ١×د ÷ د حتى ١٠×د ÷ د)
+  function renderDivColumns(box){
+    var tbl = state.divTable;
+    var exprItems = [];
+    for(var i=1;i<=10;i++){
+      var dividend = i * tbl;
+      exprItems.push({id:i, dividend:dividend, divisor:tbl, ans:i, label:ar(dividend)+" ÷ "+ar(tbl)});
+    }
+    var exprOrder = shuffle(exprItems);
+    var ansOrder = [];
+    for(var j=1;j<=10;j++){
+      ansOrder.push({slotIdx:j, correctAns:j, label:ar(j)});
+    }
+    ansOrder = shuffle(ansOrder);
+
+    var slotToExpr = {};
+    var exprToSlot = {};
+    var selExpr = null;
+    var selSlot = null;
+    var graded = false;
+
+    function getPairNumber(slotIdx){
+      var keys = Object.keys(slotToExpr).map(Number).sort(function(a,b){return a-b;});
+      return keys.indexOf(slotIdx);
+    }
+
+    function draw(){
+      var linkedCount = Object.keys(slotToExpr).length;
+      var selectOpts = "";
+      for(var t=1;t<=10;t++){
+        selectOpts += "<option value='"+t+"'"+(tbl===t?" selected":"")+">قسمة جدول ("+ar(t)+")</option>";
+      }
+
+      var rightHtml = "<div class='col-title div-right'>جمل القسمة (١٠ أسطر)</div>";
+      exprOrder.forEach(function(item){
+        var isMoved = exprToSlot[item.id] !== undefined;
+        if(isMoved){
+          rightHtml +=
+            "<button type='button' class='m-btn empty-slot' disabled aria-label='فارغ'>" +
+              "<span style='font-size:13px'>— فارغ —</span>" +
+            "</button>";
+        } else {
+          var cls = "m-btn div-right-card" + (selExpr === item.id ? " sel" : "");
+          rightHtml +=
+            "<button type='button' class='"+cls+"' data-deid='"+item.id+"'>" +
+              "<span class='m-expr'>"+item.label+"</span>" +
+            "</button>";
+        }
+      });
+
+      var leftHtml = "<div class='col-title div-left'>الناتج الصحيح</div>";
+      ansOrder.forEach(function(ansSlot){
+        var eid = slotToExpr[ansSlot.slotIdx];
+        var isLinked = eid !== undefined;
+        var exprObj = isLinked ? exprItems.find(function(x){return x.id===eid;}) : null;
+        var pIdx = isLinked ? getPairNumber(ansSlot.slotIdx) : -1;
+        var grad = isLinked ? PAIR_GRADS[pIdx % PAIR_GRADS.length] : "";
+        var solid = isLinked ? PAIR_SOLID[pIdx % PAIR_SOLID.length] : "";
+        var cls = "m-btn div-left-card";
+        var styleStr = "";
+        if(graded){
+          var ok = exprObj && exprObj.ans === ansSlot.correctAns;
+          cls += ok ? " res-good" : " res-bad";
+        } else if(selSlot === ansSlot.slotIdx){
+          cls += " sel";
+        } else if(isLinked){
+          cls += " painted";
+          styleStr = "background:"+grad+";border-color:"+solid+";";
+        }
+        var contentHtml = exprObj
+          ? ("<span class='m-eq-full'>"+exprObj.label+" = "+ansSlot.label+"</span>")
+          : ("<span class='m-num'>"+ansSlot.label+"</span>");
+        leftHtml +=
+          "<button type='button' class='"+cls+"' data-dsid='"+ansSlot.slotIdx+"' style='"+styleStr+"'>" +
+            (isLinked ? "<span class='m-badge' style='background:"+(graded?"#0f172a":solid)+"'>"+ar(pIdx+1)+"</span>" : "") +
+            (isLinked && !graded ? "<span class='m-unlink'>✖ فك</span>" : "") +
+            contentHtml +
+          "</button>";
+      });
+
+      box.innerHTML =
+        "<div class='buddy'><span>➗</span><span>قسمة العمودان — ١٠ أسطر</span></div>" +
+        "<div class='table-picker'>" +
+          "<button type='button' class='step-nav' id='prevDivBtn'>◀ السابق</button>" +
+          "<label for='divSelect'>اختر الجدول:</label>" +
+          "<select class='table-select' id='divSelect'>"+selectOpts+"</select>" +
+          "<button type='button' class='step-nav' id='nextDivStepBtn'>التالي ▶</button>" +
+        "</div>" +
+        "<div class='q-prompt'>اختر جملة قسمة من اليمين ثم وصّلها بناتجها من اليسار (اضغط «✖ فك» لإرجاعها):</div>" +
+        "<div class='match-status'>تم التوصيل: "+ar(linkedCount)+" / ١٠</div>" +
+        "<div class='match-grid'>" +
+          "<div class='match-col'>"+rightHtml+"</div>" +
+          "<div class='match-col'>"+leftHtml+"</div>" +
+        "</div>" +
+        "<div class='match-actions'>" +
+          (!graded
+            ? ("<button type='button' class='btn-sort' id='sortDivBtn' "+(linkedCount<10?"disabled":"")+">📊 فرز النتائج ("+ar(linkedCount)+"/١٠)</button>")
+            : ("<button type='button' class='btn btn-main' id='retryDivBtn'>🔄 إعادة قسمة "+ar(tbl)+"</button>" +
+               (tbl<10 ? "<button type='button' class='btn btn-main' id='nextDivBtn'>➡️ الجدول التالي ("+ar(tbl+1)+")</button>" : ""))) +
+        "</div>";
+
+      var selEl = document.getElementById("divSelect");
+      if(selEl){
+        selEl.onchange = function(){
+          state.divTable = Number(selEl.value);
+          setMsg("",""); saveState(); renderTop(); renderDivColumns(box);
+        };
+      }
+      var prevBtn = document.getElementById("prevDivBtn");
+      if(prevBtn){
+        prevBtn.onclick = function(){
+          state.divTable = (tbl === 1) ? 10 : tbl - 1;
+          setMsg("",""); saveState(); renderTop(); renderDivColumns(box);
+        };
+      }
+      var nextStepBtn = document.getElementById("nextDivStepBtn");
+      if(nextStepBtn){
+        nextStepBtn.onclick = function(){
+          state.divTable = (tbl === 10) ? 1 : tbl + 1;
+          setMsg("",""); saveState(); renderTop(); renderDivColumns(box);
+        };
+      }
+
+      if(!graded){
+        document.querySelectorAll("[data-deid]").forEach(function(b){
+          b.onclick=function(){
+            var eid = Number(b.getAttribute("data-deid"));
+            if(exprToSlot[eid] !== undefined) return;
+            selExpr = (selExpr === eid) ? null : eid;
+            soundClick();
+            if(selExpr !== null && selSlot !== null){
+              slotToExpr[selSlot] = selExpr;
+              exprToSlot[selExpr] = selSlot;
+              selExpr = null; selSlot = null;
+            }
+            draw();
+          };
+        });
+        document.querySelectorAll("[data-dsid]").forEach(function(b){
+          b.onclick=function(){
+            var sid = Number(b.getAttribute("data-dsid"));
+            if(slotToExpr[sid] !== undefined){
+              var oldEid = slotToExpr[sid];
+              delete slotToExpr[sid];
+              delete exprToSlot[oldEid];
+              soundClick(); setMsg("تم فك التوصيل وإرجاع السؤال لمكانه",""); draw(); return;
+            }
+            selSlot = (selSlot === sid) ? null : sid;
+            soundClick();
+            if(selExpr !== null && selSlot !== null){
+              slotToExpr[selSlot] = selExpr;
+              exprToSlot[selExpr] = selSlot;
+              selExpr = null; selSlot = null;
+            }
+            draw();
+          };
+        });
+        var srt = document.getElementById("sortDivBtn");
+        if(srt) srt.onclick=function(){
+          if(Object.keys(slotToExpr).length < 10) return;
+          graded = true;
+          var score = 0;
+          ansOrder.forEach(function(ansSlot){
+            var eid = slotToExpr[ansSlot.slotIdx];
+            var exprObj = exprItems.find(function(x){return x.id===eid;});
+            if(exprObj && exprObj.ans === ansSlot.correctAns) score++;
+          });
+          if(score >= 8){
+            soundGood(); state.stars += (score === 10 ? 3 : 2);
+            if(score === 10) state.doneToday.divc = true;
+            setMsg("🏆 رائع يا "+getPlayer()+"! حصلت على "+ar(score)+" من ١٠ في قسمة جدول "+ar(tbl), "ok");
+          } else {
+            soundBad();
+            setMsg("نتيجتك "+ar(score)+" من ١٠ — راجع التصحيح باللون الأحمر ثم أعد المحاولة!", "no");
+          }
+          saveState(); renderTop(); draw();
+        };
+      } else {
+        var rty = document.getElementById("retryDivBtn");
+        if(rty) rty.onclick=function(){ setMsg("",""); renderDivColumns(box); };
+        var nxt = document.getElementById("nextDivBtn");
+        if(nxt) nxt.onclick=function(){ state.divTable = tbl + 1; setMsg("",""); saveState(); renderTop(); renderDivColumns(box); };
+      }
+    }
+    draw();
+  }
+
+  // ٤) القسمة
   function renderDiv(box){
     var divisor = rand(2,9), quotient = rand(1,10), dividend = divisor * quotient;
     var options = [quotient];
@@ -845,7 +1045,7 @@
     });
   }
 
-  // ٤) القيمة المنزلية
+  // ٥) القيمة المنزلية
   function renderPV5(box){
     var digits=[rand(1,9),rand(0,9),rand(0,9),rand(0,9),rand(0,9)], names=["عشرات الألوف","آحاد الألوف","المئات","العشرات","الآحاد"], mults=[10000,1000,100,10,1];
     var pick=rand(0,4), dVal=digits[pick], ans=dVal*mults[pick], optSet=[ans];
@@ -860,7 +1060,7 @@
     optSet.forEach(function(val){ var b=document.createElement("button"); b.type="button"; b.className="opt"; b.textContent=ar(val.toLocaleString("en-US")); b.onclick=function(){ if(locked) return; if(val===ans){ locked=true; handleAnswer(true,b); } else handleAnswer(false,b); }; optsEl.appendChild(b); });
   }
 
-  // ٥) مختبر الألوف
+  // ٦) مختبر الألوف
   function renderLab4(box){
     var targetTh=rand(1,4), targetH=rand(0,5), targetT=rand(0,5), targetO=rand(0,6), target=targetTh*1000+targetH*100+targetT*10+targetO, cTh=0,cH=0,cT=0,cO=0;
     box.innerHTML="<div class='buddy'><span>🧪</span><span>مختبر الآحاد والعشرات والمئات وآحاد الألوف</span></div><div class='q-badge'>ابنِ العدد المطلوب باستخدام النماذج</div><div class='lab-target'>العدد المطلوب: "+ar(target.toLocaleString("en-US"))+"</div><div class='lab-table'><div class='lab-hdr h-o'>آحاد (<span id='lO'>٠</span>)</div><div class='lab-hdr h-t'>عشرات (<span id='lT'>٠</span>)</div><div class='lab-hdr h-h'>مئات (<span id='lH'>٠</span>)</div><div class='lab-hdr h-th'>آحاد ألوف (<span id='lTh'>٠</span>)</div><div class='lab-body b-o' id='bO'></div><div class='lab-body b-t' id='bT'></div><div class='lab-body b-h' id='bH'></div><div class='lab-body b-th' id='bTh'></div></div><div class='lab-btns'><div class='lab-col-btn'><button type='button' class='add-o' id='oP'>+ آحاد</button><button type='button' id='oM'>− آحاد</button></div><div class='lab-col-btn'><button type='button' class='add-t' id='tP'>+ عشرة</button><button type='button' id='tM'>− عشرة</button></div><div class='lab-col-btn'><button type='button' class='add-h' id='hP'>+ مئة</button><button type='button' id='hM'>− مئة</button></div><div class='lab-col-btn'><button type='button' class='add-th' id='thP'>+ ألف</button><button type='button' id='thM'>− ألف</button></div></div><button class='cnt-check' id='labChk' type='button'>✓ تحقق من العدد</button>";
@@ -873,7 +1073,7 @@
     document.getElementById("labChk").onclick=function(){ handleAnswer((cTh*1000+cH*100+cT*10+cO)===target, document.getElementById("labChk")); };
   }
 
-  // ٦) التقريب
+  // ٧) التقريب
   function renderRound(box){
     var places=[{p:10,label:"أقرب عشرة (١٠)",min:12,max:98},{p:100,label:"أقرب مئة (١٠٠)",min:112,max:989},{p:1000,label:"أقرب ألف (١٠٠٠)",min:1120,max:8890}];
     var cfg=places[(state.qIdx-1)%3], n=rand(cfg.min,cfg.max), ans=Math.round(n/cfg.p)*cfg.p, down=Math.floor(n/cfg.p)*cfg.p, up=down+cfg.p, str=String(n), spotIdx=str.length-String(cfg.p).length, helperIdx=spotIdx+1;
