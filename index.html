@@ -228,7 +228,7 @@
     color:#fff;font-size:9px;font-weight:900;
   }
 
-  /* === لعبة مختبر التقاطعات التفاعلي (عرض تدريجي بطيء) === */
+  /* === لعبة مختبر التقاطعات التفاعلي (نقاط صغيرة + عرض تدريجي بطيء) === */
   .cross-q-bar{
     display:inline-flex;align-items:center;justify-content:center;gap:10px;
     direction:rtl;unicode-bidi:isolate;
@@ -271,14 +271,15 @@
     border-radius:999px;padding:5px 12px;font-size:12px;font-weight:900;
   }
   .cross-board{
-    background:#fff;border:3px solid #0f172a;border-radius:18px;
-    padding:10px;max-width:680px;margin:8px auto 10px;
-    box-shadow:0 6px 16px rgba(15,23,42,.08);
+    background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);
+    border:3px solid #0f172a;border-radius:20px;
+    padding:12px;max-width:680px;margin:8px auto 10px;
+    box-shadow:0 8px 18px rgba(15,23,42,.08);
   }
-  .cross-svg{width:100%;height:auto;display:block;border-radius:12px;background:#f8fafc}
+  .cross-svg{width:100%;height:auto;display:block;border-radius:14px;background:radial-gradient(circle at center,#ffffff 0%,#f1f5f9 100%)}
   @keyframes dotPulse{
-    0%{transform:scale(.3);opacity:0}
-    65%{transform:scale(1.35);opacity:1}
+    0%{transform:scale(.25);opacity:0}
+    65%{transform:scale(1.25);opacity:1}
     100%{transform:scale(1);opacity:1}
   }
   .dot-pop{animation:dotPulse .45s ease-out both;transform-box:fill-box;transform-origin:center}
@@ -828,7 +829,7 @@
     draw();
   }
 
-  // ٢) مختبر التقاطعات التفاعلي (عرض تدريجي بطيء للخطوط الأفقية والرأسية والتقاطعات)
+  // ٢) مختبر التقاطعات التفاعلي (نقاط تقاطع صغيرة + عرض تدريجي بطيء للخطوط والأعمدة)
   function renderCrossLab(box){
     var presets = [
       {r:2,c:5},
@@ -862,9 +863,10 @@
       for(var r=0;r<userR;r++) rowYs.push(startY + stepY * r);
       for(var c=0;c<userC;c++) colXs.push(startX + stepX * c);
 
-      var strokeH = userR > 9 ? 3.2 : 4.8;
-      var strokeV = userC > 9 ? 3.2 : 4.8;
-      var dotR = Math.max(4.5, Math.min(9.5, 110 / Math.max(userR, userC, 4)));
+      var strokeH = userR > 9 ? 3.4 : 5.2;
+      var strokeV = userC > 9 ? 3.4 : 5.2;
+      // نقاط تقاطع صغيرة وأنيقة لطلاب الصف الثالث الابتدائي
+      var dotR = Math.max(3.2, Math.min(6.0, 68 / Math.max(userR, userC, 6)));
 
       var boxPad = 14;
       var rectX = (userC > 0 ? colXs[0] : svgW / 2 - 20) - boxPad;
@@ -872,29 +874,43 @@
       var rectW = spanW + boxPad * 2;
       var rectH = spanH + boxPad * 2;
 
-      var guides = "<rect x='"+rectX+"' y='"+rectY+"' width='"+rectW+"' height='"+rectH+"' rx='12' fill='#ffffff' stroke='#cbd5e1' stroke-dasharray='5 5' stroke-width='1.5'/>";
+      var defs =
+        "<defs>" +
+          "<linearGradient id='hLineGrad' x1='0%' y1='0%' x2='100%' y2='0%'>" +
+            "<stop offset='0%' stop-color='#0369a1'/>" +
+            "<stop offset='50%' stop-color='#0284c7'/>" +
+            "<stop offset='100%' stop-color='#38bdf8'/>" +
+          "</linearGradient>" +
+          "<linearGradient id='vLineGrad' x1='0%' y1='0%' x2='0%' y2='100%'>" +
+            "<stop offset='0%' stop-color='#c2410c'/>" +
+            "<stop offset='50%' stop-color='#ea580c'/>" +
+            "<stop offset='100%' stop-color='#fb923c'/>" +
+          "</linearGradient>" +
+        "</defs>";
+
+      var guides = "<rect x='"+rectX+"' y='"+rectY+"' width='"+rectW+"' height='"+rectH+"' rx='14' fill='#ffffff' stroke='#94a3b8' stroke-dasharray='5 5' stroke-width='1.5'/>";
       var lines = "";
       for(var i=0;i<visR;i++){
         var y = rowYs[i];
-        lines += "<line x1='"+(rectX + 4)+"' y1='"+y+"' x2='"+(rectX + rectW - 4)+"' y2='"+y+"' stroke='#0284c7' stroke-width='"+strokeH+"' stroke-linecap='round' opacity='.92'/>";
+        lines += "<line x1='"+(rectX + 4)+"' y1='"+y+"' x2='"+(rectX + rectW - 4)+"' y2='"+y+"' stroke='url(#hLineGrad)' stroke-width='"+strokeH+"' stroke-linecap='round' opacity='.95'/>";
       }
       for(var j=0;j<visC;j++){
         var x = colXs[j];
-        lines += "<line x1='"+x+"' y1='"+(rectY + 4)+"' x2='"+x+"' y2='"+(rectY + rectH - 4)+"' stroke='#ea580c' stroke-width='"+strokeV+"' stroke-linecap='round' opacity='.92'/>";
+        lines += "<line x1='"+x+"' y1='"+(rectY + 4)+"' x2='"+x+"' y2='"+(rectY + rectH - 4)+"' stroke='url(#vLineGrad)' stroke-width='"+strokeV+"' stroke-linecap='round' opacity='.95'/>";
       }
       var dots = "";
       var counted = 0;
       for(var rIdx=0;rIdx<visDotsUpToRow;rIdx++){
         for(var cIdx=0;cIdx<visC;cIdx++){
           var dx = colXs[cIdx], dy = rowYs[rIdx];
-          dots += "<circle class='dot-pop' cx='"+dx+"' cy='"+dy+"' r='"+(dotR+3)+"' fill='#fde047' opacity='.5'/>";
-          dots += "<circle class='dot-pop' cx='"+dx+"' cy='"+dy+"' r='"+dotR+"' fill='#fef08a' stroke='#0f172a' stroke-width='1.8'/>";
+          dots += "<circle class='dot-pop' cx='"+dx+"' cy='"+dy+"' r='"+(dotR+2.2)+"' fill='#fde047' opacity='.35'/>";
+          dots += "<circle class='dot-pop' cx='"+dx+"' cy='"+dy+"' r='"+dotR+"' fill='#facc15' stroke='#0f172a' stroke-width='1.2'/>";
           counted++;
         }
       }
       var badge = document.getElementById("dotCountBadge");
       if(badge) badge.textContent = "نقاط التقاطع الظاهرة: " + ar(counted);
-      return "<svg class='cross-svg' viewBox='0 0 "+svgW+" "+svgH+"'>"+guides+lines+dots+"</svg>";
+      return "<svg class='cross-svg' viewBox='0 0 "+svgW+" "+svgH+"'>"+defs+guides+lines+dots+"</svg>";
     }
 
     function refreshBoard(){
