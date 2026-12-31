@@ -181,7 +181,7 @@
   }
   .btn-sort:disabled{background:#94a3b8;box-shadow:none;cursor:default}
 
-  /* === لعبة الثامنة: مختبر القسمة (توزيع النقود على الأشخاص/الغرف) === */
+  /* === لعبة الثامنة: مختبر القسمة === */
   .dlab-bank{
     background:linear-gradient(135deg,#fef3c7,#fde68a);
     border:3px solid #d97706;border-radius:18px;padding:12px 16px;
@@ -228,7 +228,7 @@
     color:#fff;font-size:9px;font-weight:900;
   }
 
-  /* === لعبة مختبر التقاطعات التفاعلي (تقاطعات متقاربة ومجتمعة حتى ١٢) === */
+  /* === لعبة مختبر التقاطعات التفاعلي (عرض تدريجي بطيء) === */
   .cross-q-bar{
     display:inline-flex;align-items:center;justify-content:center;gap:10px;
     direction:rtl;unicode-bidi:isolate;
@@ -256,12 +256,32 @@
   .line-btn.add-h{background:#0284c7;color:#fff;border-color:#0369a1}
   .line-btn.add-v{background:#ea580c;color:#fff;border-color:#c2410c}
   .line-count{min-width:34px;font-size:22px;font-weight:900;text-align:center}
+  .slow-bar{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;
+    margin:6px auto 8px;
+  }
+  .btn-slow{
+    background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;
+    border:none;border-radius:12px;padding:8px 16px;font-size:14px;font-weight:900;
+    cursor:pointer;font-family:inherit;box-shadow:0 4px 10px rgba(79,70,229,.22);
+  }
+  .btn-slow:disabled{opacity:.55;cursor:default}
+  .stage-chip{
+    background:#eef2ff;border:1.5px solid #6366f1;color:#3730a3;
+    border-radius:999px;padding:5px 12px;font-size:12px;font-weight:900;
+  }
   .cross-board{
     background:#fff;border:3px solid #0f172a;border-radius:18px;
     padding:10px;max-width:680px;margin:8px auto 10px;
     box-shadow:0 6px 16px rgba(15,23,42,.08);
   }
   .cross-svg{width:100%;height:auto;display:block;border-radius:12px;background:#f8fafc}
+  @keyframes dotPulse{
+    0%{transform:scale(.3);opacity:0}
+    65%{transform:scale(1.35);opacity:1}
+    100%{transform:scale(1);opacity:1}
+  }
+  .dot-pop{animation:dotPulse .45s ease-out both;transform-box:fill-box;transform-origin:center}
   .empty-hint{color:#64748b;font-size:14px;font-weight:800;padding:18px 8px}
   .repeat-add{
     display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;
@@ -476,6 +496,12 @@
     {id:"round", name:"التقريب"}
   ];
 
+  var animTimers = [];
+  function clearAnimTimers(){
+    animTimers.forEach(function(id){ clearTimeout(id); });
+    animTimers = [];
+  }
+
   function ar(n){ return String(n).replace(/\d/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
   function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
   function shuffle(arr){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=rand(0,i),t=a[i];a[i]=a[j];a[j]=t; } return a; }
@@ -544,12 +570,13 @@
       var b=document.createElement("button"); b.type="button";
       b.className="tab"+(state.curGame===g.id?" active":"")+(state.doneToday[g.id]?" ok":"");
       b.textContent=(state.doneToday[g.id]?"✓ ":"")+g.name;
-      b.onclick=function(){ state.curGame=g.id; state.qIdx=1; state.lives=3; setMsg("",""); saveState(); renderTop(); renderGame(); };
+      b.onclick=function(){ clearAnimTimers(); state.curGame=g.id; state.qIdx=1; state.lives=3; setMsg("",""); saveState(); renderTop(); renderGame(); };
       tabs.appendChild(b);
     });
   }
 
   function handleAnswer(isRight, btn){
+    clearAnimTimers();
     if(isRight){
       soundGood(); state.stars+=1;
       if(btn) btn.classList.add("good");
@@ -574,6 +601,7 @@
   }
 
   function completeGame(){
+    clearAnimTimers();
     var id = state.curGame;
     state.doneToday[id] = true;
     var allDone = GAMES.every(function(g){return !!state.doneToday[g.id];});
@@ -600,6 +628,7 @@
   }
 
   function renderGame(){
+    clearAnimTimers();
     applyTheme();
     var box=document.getElementById("game");
     var g=state.curGame;
@@ -799,7 +828,7 @@
     draw();
   }
 
-  // ٢) مختبر التقاطعات التفاعلي (تباعد ثابت ومتقارب ومجتمع في المنتصف حتى ١٢)
+  // ٢) مختبر التقاطعات التفاعلي (عرض تدريجي بطيء للخطوط الأفقية والرأسية والتقاطعات)
   function renderCrossLab(box){
     var presets = [
       {r:2,c:5},
@@ -811,11 +840,13 @@
     var cur = presets[(state.qIdx - 1) % presets.length];
     var targetR = cur.r, targetC = cur.c, targetAns = targetR * targetC;
     var userR = 0, userC = 0, userAns = 0, locked = false;
+    var playing = false;
+    var visR = 0, visC = 0, visDotsUpToRow = 0;
 
     function buildSvgHtml(){
       var svgW = 640, svgH = 340;
       if(userR === 0 && userC === 0){
-        return "<div class='empty-hint'>اضغط على أزرار «+» لرسم الخطوط الأفقية والعمودية ومشاهدة نقاط التقاطع (حتى ١٢)</div>";
+        return "<div class='empty-hint'>اضغط على أزرار «+» لرسم الخطوط الأفقية والعمودية أو اضغط «عرض التقاطع البطيء»</div>";
       }
       var maxSpanW = svgW - 64;
       var maxSpanH = svgH - 56;
@@ -843,19 +874,26 @@
 
       var guides = "<rect x='"+rectX+"' y='"+rectY+"' width='"+rectW+"' height='"+rectH+"' rx='12' fill='#ffffff' stroke='#cbd5e1' stroke-dasharray='5 5' stroke-width='1.5'/>";
       var lines = "";
-      rowYs.forEach(function(y){
-        lines += "<line x1='"+(rectX + 4)+"' y1='"+y+"' x2='"+(rectX + rectW - 4)+"' y2='"+y+"' stroke='#0284c7' stroke-width='"+strokeH+"' stroke-linecap='round' opacity='.9'/>";
-      });
-      colXs.forEach(function(x){
-        lines += "<line x1='"+x+"' y1='"+(rectY + 4)+"' x2='"+x+"' y2='"+(rectY + rectH - 4)+"' stroke='#ea580c' stroke-width='"+strokeV+"' stroke-linecap='round' opacity='.9'/>";
-      });
+      for(var i=0;i<visR;i++){
+        var y = rowYs[i];
+        lines += "<line x1='"+(rectX + 4)+"' y1='"+y+"' x2='"+(rectX + rectW - 4)+"' y2='"+y+"' stroke='#0284c7' stroke-width='"+strokeH+"' stroke-linecap='round' opacity='.92'/>";
+      }
+      for(var j=0;j<visC;j++){
+        var x = colXs[j];
+        lines += "<line x1='"+x+"' y1='"+(rectY + 4)+"' x2='"+x+"' y2='"+(rectY + rectH - 4)+"' stroke='#ea580c' stroke-width='"+strokeV+"' stroke-linecap='round' opacity='.92'/>";
+      }
       var dots = "";
-      rowYs.forEach(function(y){
-        colXs.forEach(function(x){
-          dots += "<circle cx='"+x+"' cy='"+y+"' r='"+(dotR+2.5)+"' fill='#fef08a' opacity='.45'/>";
-          dots += "<circle cx='"+x+"' cy='"+y+"' r='"+dotR+"' fill='#fef08a' stroke='#0f172a' stroke-width='1.8'/>";
-        });
-      });
+      var counted = 0;
+      for(var rIdx=0;rIdx<visDotsUpToRow;rIdx++){
+        for(var cIdx=0;cIdx<visC;cIdx++){
+          var dx = colXs[cIdx], dy = rowYs[rIdx];
+          dots += "<circle class='dot-pop' cx='"+dx+"' cy='"+dy+"' r='"+(dotR+3)+"' fill='#fde047' opacity='.5'/>";
+          dots += "<circle class='dot-pop' cx='"+dx+"' cy='"+dy+"' r='"+dotR+"' fill='#fef08a' stroke='#0f172a' stroke-width='1.8'/>";
+          counted++;
+        }
+      }
+      var badge = document.getElementById("dotCountBadge");
+      if(badge) badge.textContent = "نقاط التقاطع الظاهرة: " + ar(counted);
       return "<svg class='cross-svg' viewBox='0 0 "+svgW+" "+svgH+"'>"+guides+lines+dots+"</svg>";
     }
 
@@ -863,8 +901,72 @@
       document.getElementById("uR").textContent = ar(userR);
       document.getElementById("uC").textContent = ar(userC);
       document.getElementById("crossBoard").innerHTML = buildSvgHtml();
-      document.getElementById("dotCountBadge").textContent = "مجموع التقاطعات: " + ar(userR * userC);
       document.getElementById("uAnsVal").textContent = ar(userAns);
+      var slowBtn = document.getElementById("slowPlayBtn");
+      if(slowBtn) slowBtn.disabled = playing || (userR === 0 && userC === 0);
+    }
+
+    function setStage(txt){
+      var el = document.getElementById("stageChip");
+      if(el) el.textContent = txt;
+    }
+
+    function playSlowIntersection(){
+      if(playing || (userR === 0 && userC === 0)) return;
+      clearAnimTimers();
+      playing = true;
+      visR = 0; visC = 0; visDotsUpToRow = 0;
+      refreshBoard();
+      setStage("الخطوة ١: رسم الخطوط الأفقية ببطء...");
+
+      var delay = 0;
+      var stepDelay = 340;
+
+      for(var r=1;r<=userR;r++){
+        (function(rowNum){
+          var t = setTimeout(function(){
+            visR = rowNum;
+            soundClick();
+            setStage("رسم الخط الأفقي " + ar(rowNum) + " من " + ar(userR));
+            refreshBoard();
+          }, delay);
+          animTimers.push(t);
+        })(r);
+        delay += stepDelay;
+      }
+
+      for(var c=1;c<=userC;c++){
+        (function(colNum){
+          var t = setTimeout(function(){
+            visC = colNum;
+            soundClick();
+            setStage("تقاطع العمود الرأسي " + ar(colNum) + " من " + ar(userC));
+            refreshBoard();
+          }, delay);
+          animTimers.push(t);
+        })(c);
+        delay += stepDelay;
+      }
+
+      for(var dr=1;dr<=userR;dr++){
+        (function(dRow){
+          var t = setTimeout(function(){
+            visDotsUpToRow = dRow;
+            soundClick();
+            setStage("إضاءة تقاطعات الصف " + ar(dRow) + " (المجموع: " + ar(dRow * userC) + ")");
+            refreshBoard();
+          }, delay);
+          animTimers.push(t);
+        })(dr);
+        delay += 420;
+      }
+
+      var endTimer = setTimeout(function(){
+        playing = false;
+        setStage("اكتمل التقاطع: " + ar(userR * userC) + " نقطة");
+        refreshBoard();
+      }, delay);
+      animTimers.push(endTimer);
     }
 
     var addTerms = [];
@@ -872,22 +974,45 @@
     var repeatText = addTerms.join(" + ") + " = " + ar(targetAns);
 
     box.innerHTML =
-      "<div class='buddy'><span>✨</span><span>مختبر التقاطعات (تقاطعات فقط — حتى ١٢)</span></div>" +
-      "<div class='q-badge'>ارسم الخطوط الأفقية والعمودية ثم عدّ التقاطعات</div>" +
+      "<div class='buddy'><span>✨</span><span>مختبر التقاطعات (عرض تدريجي بطيء — حتى ١٢)</span></div>" +
+      "<div class='q-badge'>شاهد كيف تتقاطع الخطوط الأفقية والرأسية لتكوّن الناتج</div>" +
       "<div class='cross-q-bar'><span>"+ar(targetR)+" × "+ar(targetC)+" = ؟</span></div>" +
       "<div class='cross-controls'>" +
         "<div class='line-ctrl horiz'><div class='line-ctrl-title' style='color:#0369a1'>🔵 خطوط أفقية (الحد ١٢)</div><div class='line-ctrl-btns'><button type='button' class='line-btn add-h' id='rAdd'>+</button><span class='line-count' id='uR'>٠</span><button type='button' class='line-btn' id='rSub'>−</button></div></div>" +
         "<div class='line-ctrl vert'><div class='line-ctrl-title' style='color:#c2410c'>🟠 أعمدة رأسية (الحد ١٢)</div><div class='line-ctrl-btns'><button type='button' class='line-btn add-v' id='cAdd'>+</button><span class='line-count' id='uC'>٠</span><button type='button' class='line-btn' id='cSub'>−</button></div></div>" +
       "</div>" +
-      "<div style='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:4px'><span class='q-badge' id='dotCountBadge' style='margin:0;background:#fef3c7;border-color:#f59e0b;color:#78350f'>مجموع التقاطعات: ٠</span></div>" +
+      "<div class='slow-bar'>" +
+        "<button type='button' class='btn-slow' id='slowPlayBtn'>🎬 عرض التقاطع البطيء</button>" +
+        "<span class='stage-chip' id='stageChip'>جاهز للعرض التدريجي</span>" +
+        "<span class='q-badge' id='dotCountBadge' style='margin:0;background:#fef3c7;border-color:#f59e0b;color:#78350f'>نقاط التقاطع الظاهرة: ٠</span>" +
+      "</div>" +
       "<div class='cross-board' id='crossBoard'></div><div class='repeat-add' id='repBox' style='display:none'>جمع متكرر: "+repeatText+"</div>" +
       "<div class='counter-wrap'><div class='counter-lbl'>استخدم العداد لكتابة الناتج ثم اضغط «تحقق»:</div><div class='counter-ctrl'><button class='cnt-btn plus-tens' id='cp10' type='button'>+١٠</button><button class='cnt-btn plus-ones' id='cp1' type='button'>+</button><span class='cnt-val' id='uAnsVal'>٠</span><button class='cnt-btn minus-ones' id='cm1' type='button'>−</button><button class='cnt-btn minus-tens' id='cm10' type='button'>−١٠</button><button class='cnt-check' id='crossChk' type='button'>✓ تحقق</button></div></div>";
 
     refreshBoard();
-    document.getElementById("rAdd").onclick=function(){ if(!locked && userR<12){ userR++; soundClick(); refreshBoard(); } };
-    document.getElementById("rSub").onclick=function(){ if(!locked && userR>0){ userR--; soundClick(); refreshBoard(); } };
-    document.getElementById("cAdd").onclick=function(){ if(!locked && userC<12){ userC++; soundClick(); refreshBoard(); } };
-    document.getElementById("cSub").onclick=function(){ if(!locked && userC>0){ userC--; soundClick(); refreshBoard(); } };
+
+    document.getElementById("slowPlayBtn").onclick = playSlowIntersection;
+
+    document.getElementById("rAdd").onclick=function(){
+      if(locked || playing || userR>=12) return;
+      userR++; visR = userR; visC = userC; visDotsUpToRow = userR;
+      soundClick(); setStage("أُضيف خط أفقي ("+ar(userR)+")"); refreshBoard();
+    };
+    document.getElementById("rSub").onclick=function(){
+      if(locked || playing || userR<=0) return;
+      userR--; visR = userR; visC = userC; visDotsUpToRow = userR;
+      soundClick(); setStage("حُذف خط أفقي ("+ar(userR)+")"); refreshBoard();
+    };
+    document.getElementById("cAdd").onclick=function(){
+      if(locked || playing || userC>=12) return;
+      userC++; visR = userR; visC = userC; visDotsUpToRow = userR;
+      soundClick(); setStage("أُضيف عمود رأسي ("+ar(userC)+")"); refreshBoard();
+    };
+    document.getElementById("cSub").onclick=function(){
+      if(locked || playing || userC<=0) return;
+      userC--; visR = userR; visC = userC; visDotsUpToRow = userR;
+      soundClick(); setStage("حُذف عمود رأسي ("+ar(userC)+")"); refreshBoard();
+    };
     function stepAns(d){ if(!locked){ userAns = Math.max(0, Math.min(144, userAns + d)); document.getElementById("uAnsVal").classList.remove("bad"); document.getElementById("uAnsVal").textContent = ar(userAns); } }
     document.getElementById("cp10").onclick=function(){ stepAns(10); };
     document.getElementById("cp1").onclick=function(){ stepAns(1); };
