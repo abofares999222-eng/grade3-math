@@ -220,9 +220,7 @@
     background:linear-gradient(135deg,#fef08a,#fde047);border:2px solid #ca8a04;
     color:#713f12;border-radius:999px;padding:3px 12px;font-size:16px;font-weight:900;
   }
-  .room-coins{
-    display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:18px;
-  }
+  .room-coins{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:18px}
   .coin-dot{
     display:inline-flex;align-items:center;justify-content:center;
     width:18px;height:18px;border-radius:50%;
@@ -230,7 +228,7 @@
     color:#fff;font-size:9px;font-weight:900;
   }
 
-  /* === لعبة مختبر التقاطعات التفاعلي (تقاطعات فقط حتى ١٢) === */
+  /* === لعبة مختبر التقاطعات التفاعلي (تقاطعات متقاربة ومجتمعة حتى ١٢) === */
   .cross-q-bar{
     display:inline-flex;align-items:center;justify-content:center;gap:10px;
     direction:rtl;unicode-bidi:isolate;
@@ -801,7 +799,7 @@
     draw();
   }
 
-  // ٢) مختبر التقاطعات التفاعلي (محفوظ كما هو)
+  // ٢) مختبر التقاطعات التفاعلي (تباعد ثابت ومتقارب ومجتمع في المنتصف حتى ١٢)
   function renderCrossLab(box){
     var presets = [
       {r:2,c:5},
@@ -819,26 +817,37 @@
       if(userR === 0 && userC === 0){
         return "<div class='empty-hint'>اضغط على أزرار «+» لرسم الخطوط الأفقية والعمودية ومشاهدة نقاط التقاطع (حتى ١٢)</div>";
       }
-      var padX = 28, padY = 24;
-      var usableW = svgW - padX * 2, usableH = svgH - padY * 2;
+      var maxSpanW = svgW - 64;
+      var maxSpanH = svgH - 56;
+      var stepX = userC > 1 ? Math.min(44, maxSpanW / (userC - 1)) : 0;
+      var stepY = userR > 1 ? Math.min(34, maxSpanH / (userR - 1)) : 0;
+
+      var spanW = userC > 1 ? stepX * (userC - 1) : 0;
+      var spanH = userR > 1 ? stepY * (userR - 1) : 0;
+      var startX = (svgW - spanW) / 2;
+      var startY = (svgH - spanH) / 2;
+
       var rowYs = [], colXs = [];
-      for(var r=0;r<userR;r++) rowYs.push(userR===1 ? svgH/2 : padY + (usableH/(userR-1))*r);
-      for(var c=0;c<userC;c++) colXs.push(userC===1 ? svgW/2 : padX + (usableW/(userC-1))*c);
+      for(var r=0;r<userR;r++) rowYs.push(startY + stepY * r);
+      for(var c=0;c<userC;c++) colXs.push(startX + stepX * c);
 
       var strokeH = userR > 9 ? 3.2 : 4.8;
       var strokeV = userC > 9 ? 3.2 : 4.8;
       var dotR = Math.max(4.5, Math.min(9.5, 110 / Math.max(userR, userC, 4)));
 
-      var guides = "";
-      if(userR > 0 && userC > 0){
-        guides += "<rect x='"+(colXs[0]-12)+"' y='"+(rowYs[0]-12)+"' width='"+((colXs[colXs.length-1]-colXs[0])+24)+"' height='"+((rowYs[rowYs.length-1]-rowYs[0])+24)+"' rx='12' fill='#ffffff' stroke='#cbd5e1' stroke-dasharray='5 5' stroke-width='1.5'/>";
-      }
+      var boxPad = 14;
+      var rectX = (userC > 0 ? colXs[0] : svgW / 2 - 20) - boxPad;
+      var rectY = (userR > 0 ? rowYs[0] : svgH / 2 - 20) - boxPad;
+      var rectW = spanW + boxPad * 2;
+      var rectH = spanH + boxPad * 2;
+
+      var guides = "<rect x='"+rectX+"' y='"+rectY+"' width='"+rectW+"' height='"+rectH+"' rx='12' fill='#ffffff' stroke='#cbd5e1' stroke-dasharray='5 5' stroke-width='1.5'/>";
       var lines = "";
       rowYs.forEach(function(y){
-        lines += "<line x1='16' y1='"+y+"' x2='"+(svgW-16)+"' y2='"+y+"' stroke='#0284c7' stroke-width='"+strokeH+"' stroke-linecap='round' opacity='.88'/>";
+        lines += "<line x1='"+(rectX + 4)+"' y1='"+y+"' x2='"+(rectX + rectW - 4)+"' y2='"+y+"' stroke='#0284c7' stroke-width='"+strokeH+"' stroke-linecap='round' opacity='.9'/>";
       });
       colXs.forEach(function(x){
-        lines += "<line x1='"+x+"' y1='14' x2='"+x+"' y2='"+(svgH-14)+"' stroke='#ea580c' stroke-width='"+strokeV+"' stroke-linecap='round' opacity='.88'/>";
+        lines += "<line x1='"+x+"' y1='"+(rectY + 4)+"' x2='"+x+"' y2='"+(rectY + rectH - 4)+"' stroke='#ea580c' stroke-width='"+strokeV+"' stroke-linecap='round' opacity='.9'/>";
       });
       var dots = "";
       rowYs.forEach(function(y){
@@ -1081,14 +1090,14 @@
     draw();
   }
 
-  // ٤) اللعبة الثامنة الجديدة: مختبر القسمة (توزيع النقود على الشخصيات بالتساوي)
+  // ٤) مختبر القسمة (محفوظ كما هو)
   function renderDivLab(box){
     var presets = [
-      {d:8, q:8},   // 64 ÷ 8 = 8
-      {d:4, q:6},   // 24 ÷ 4 = 6
-      {d:5, q:7},   // 35 ÷ 5 = 7
-      {d:6, q:5},   // 30 ÷ 6 = 5
-      {d:3, q:9}    // 27 ÷ 3 = 9
+      {d:8, q:8},
+      {d:4, q:6},
+      {d:5, q:7},
+      {d:6, q:5},
+      {d:3, q:9}
     ];
     var avatars = ["👦","👧","👨","👩","🧑","🧒","👨‍🎓","👩‍🎓"];
     var cur = presets[(state.qIdx - 1) % presets.length];
