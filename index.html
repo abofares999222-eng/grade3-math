@@ -333,6 +333,7 @@
     cursor:pointer;font-family:inherit;background:linear-gradient(135deg,#0f766e,#0369a1);
     color:#fff;box-shadow:0 6px 14px rgba(3,105,161,.2);
   }
+  .cnt-check:disabled{background:#94a3b8;box-shadow:none;cursor:default}
   .opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:520px;margin:14px auto 0}
   .opt{
     padding:14px;border-radius:14px;border:2.5px solid #cbd5e1;background:#fff;
@@ -391,16 +392,18 @@
     background:#fef08a;border:3px dashed #ca8a04;color:#713f12;
     font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;
   }
-  .cmp-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:460px;margin:0 auto}
+  .cmp-mid.picked{border-style:solid;background:#fde047;color:#0f172a}
+  .cmp-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:460px;margin:0 auto 14px}
   .cmp-btn{
     padding:14px;border-radius:16px;border:2.5px solid #0f766e;
     background:#fff;color:#0f766e;font-size:28px;font-weight:900;
     cursor:pointer;font-family:inherit;direction:ltr;unicode-bidi:isolate;
   }
+  .cmp-btn.selected{background:#0f766e;color:#fff;box-shadow:0 0 0 4px rgba(15,118,110,.22)}
   .cmp-btn.good{background:#dcfce7!important;border-color:#16a34a!important;color:#166534}
   .cmp-btn.bad{background:#fee2e2!important;border-color:#dc2626!important;color:#991b1b}
 
-  /* === ترتيب الأعداد (يمين ← يسار بألوان جذابة) === */
+  /* === ترتيب الأعداد === */
   .ord-dir-banner{
     display:inline-flex;align-items:center;gap:8px;
     background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;
@@ -436,6 +439,7 @@
   .ord-slot.s1{background:linear-gradient(135deg,#7c3aed,#5b21b6)}
   .ord-slot.s2{background:linear-gradient(135deg,#db2777,#be185d)}
   .ord-slot.s3{background:linear-gradient(135deg,#059669,#047857)}
+  .ord-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 
   /* === الجمع والطرح مع إعادة التجميع === */
   .calc-sheet{
@@ -996,7 +1000,7 @@
     var optsEl=document.getElementById("fOpts"); opts.forEach(function(val){var b=document.createElement("button");b.type="button";b.className="forms-opt";b.textContent=val;b.onclick=function(){if(locked)return;if(val===mode.ans){locked=true;handleAnswer(true,b);}else handleAnswer(false,b);};optsEl.appendChild(b);});
   }
 
-  // ١٠) مقارنة الأعداد (محفوظ كما هو)
+  // ١٠) مقارنة الأعداد (مع زر تحقق بعد اختيار الرمز)
   function renderCompareNumbers(box){
     var pairs=[
       [45820,45920,"<"],
@@ -1005,21 +1009,33 @@
       [32604,32640,"<"],
       [64210,64120,">"]
     ];
-    var p=pairs[(state.qIdx-1)%pairs.length], a=p[0], b=p[1], ans=p[2], locked=false;
-    box.innerHTML="<div class='buddy'><span>⚖️</span><span>مقارنة الأعداد</span></div><div class='q-badge'>قارن بدءاً من أكبر منزلة</div><div class='q-prompt'>اختر الرمز المناسب للمقارنة بين العددين:</div><div class='cmp-arena'><div class='cmp-num'>"+ar(a)+"</div><div class='cmp-mid' id='cmpMid'>؟</div><div class='cmp-num'>"+ar(b)+"</div></div><div class='cmp-btns' id='cmpBtns'></div>";
+    var p=pairs[(state.qIdx-1)%pairs.length], a=p[0], b=p[1], ans=p[2], pickedSym=null, locked=false;
+    box.innerHTML="<div class='buddy'><span>⚖️</span><span>مقارنة الأعداد</span></div><div class='q-badge'>قارن بدءاً من أكبر منزلة</div><div class='q-prompt'>اختر الرمز المناسب ثم اضغط «تحقق»:</div><div class='cmp-arena'><div class='cmp-num'>"+ar(a)+"</div><div class='cmp-mid' id='cmpMid'>؟</div><div class='cmp-num'>"+ar(b)+"</div></div><div class='cmp-btns' id='cmpBtns'></div><button type='button' class='cnt-check' id='cmpChk' disabled>✓ تحقق</button>";
     var wrap=document.getElementById("cmpBtns");
+    var chkBtn=document.getElementById("cmpChk");
     [">","=","<"].forEach(function(sym){
       var btn=document.createElement("button"); btn.type="button"; btn.className="cmp-btn"; btn.textContent=sym;
       btn.onclick=function(){
         if(locked)return;
-        document.getElementById("cmpMid").textContent=sym;
-        if(sym===ans){locked=true;handleAnswer(true,btn);}else handleAnswer(false,btn);
+        pickedSym=sym;
+        soundClick();
+        wrap.querySelectorAll(".cmp-btn").forEach(function(x){x.classList.remove("selected");});
+        btn.classList.add("selected");
+        var mid=document.getElementById("cmpMid");
+        mid.textContent=sym; mid.classList.add("picked");
+        chkBtn.disabled=false;
       };
       wrap.appendChild(btn);
     });
+    chkBtn.onclick=function(){
+      if(locked||!pickedSym)return;
+      var selBtn=Array.from(wrap.querySelectorAll(".cmp-btn")).find(function(x){return x.textContent===pickedSym;});
+      if(pickedSym===ans){locked=true;handleAnswer(true,selBtn);}
+      else{handleAnswer(false,selBtn);}
+    };
   }
 
-  // ١١) ترتيب الأعداد (يمين ← يسار بألوان جذابة)
+  // ١١) ترتيب الأعداد (مع زر تحقق بعد اكتمال الخانات)
   function renderOrderNumbers(box){
     var sets=[
       {dir:"asc", label:"من الأصغر إلى الأكبر (تصاعدياً)", nums:[48210,19500,63400,27890]},
@@ -1030,30 +1046,32 @@
     ];
     var cur=sets[(state.qIdx-1)%sets.length];
     var expected=cur.nums.slice().sort(function(x,y){return cur.dir==="asc"?x-y:y-x;});
-    var picked=[];
+    var picked=[], locked=false;
     function draw(){
       var slotsHtml=expected.map(function(_,i){
         var v=picked[i];
         return "<div class='ord-slot"+(v!==undefined?" filled s"+i:"")+"'><span class='ord-slot-rank'>"+ar(i+1)+"</span>"+(v!==undefined?ar(v):"؟")+"</div>";
       }).join("");
-      box.innerHTML="<div class='buddy'><span>📊</span><span>ترتيب الأعداد</span></div><div><span class='ord-dir-banner'>"+(cur.dir==="asc"?"⬆️":"⬇️")+" "+cur.label+" • ابدأ من اليمين ⬅️</span></div><div class='q-prompt'>اضغط على الأعداد بالترتيب المطلوب بدءاً من الخانة رقم ١ في اليمين:</div><div class='ord-slots'>"+slotsHtml+"</div><div class='ord-pool' id='ordPool'></div><button type='button' class='btn' id='ordRst'>↺ إعادة الترتيب</button>";
+      var full=picked.length===expected.length;
+      box.innerHTML="<div class='buddy'><span>📊</span><span>ترتيب الأعداد</span></div><div><span class='ord-dir-banner'>"+(cur.dir==="asc"?"⬆️":"⬇️")+" "+cur.label+" • ابدأ من اليمين ⬅️</span></div><div class='q-prompt'>اضغط على الأعداد لملء الخانات ثم اضغط «تحقق»:</div><div class='ord-slots'>"+slotsHtml+"</div><div class='ord-pool' id='ordPool'></div><div class='ord-actions'><button type='button' class='cnt-check' id='ordChk' "+(full&&!locked?"":"disabled")+">✓ تحقق</button><button type='button' class='btn' id='ordRst'>↺ إعادة الترتيب</button></div>";
       var pool=document.getElementById("ordPool");
       cur.nums.forEach(function(num){
         var used=picked.indexOf(num)!==-1;
-        var b=document.createElement("button"); b.type="button"; b.className="ord-card"+(used?" picked":""); b.disabled=used; b.textContent=ar(num);
+        var b=document.createElement("button"); b.type="button"; b.className="ord-card"+(used?" picked":""); b.disabled=used||locked; b.textContent=ar(num);
         b.onclick=function(){
-          if(used)return;
-          soundClick(); picked.push(num);
-          if(picked.length===expected.length){
-            var ok=picked.every(function(val,i){return val===expected[i];});
-            handleAnswer(ok,null);
-            if(!ok)picked=[];
-          }
-          draw();
+          if(used||locked||picked.length>=expected.length)return;
+          soundClick(); picked.push(num); draw();
         };
         pool.appendChild(b);
       });
-      document.getElementById("ordRst").onclick=function(){picked=[];soundClick();draw();};
+      document.getElementById("ordChk").onclick=function(){
+        if(locked||!full)return;
+        var ok=picked.every(function(val,i){return val===expected[i];});
+        if(ok)locked=true;
+        handleAnswer(ok,null);
+        if(!ok){picked=[];draw();}
+      };
+      document.getElementById("ordRst").onclick=function(){if(locked)return;picked=[];soundClick();setMsg("","");draw();};
     }
     draw();
   }
