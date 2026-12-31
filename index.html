@@ -307,18 +307,18 @@
   }
   .counter-wrap{
     background:#fff;border:2.5px solid #0f766e;border-radius:16px;
-    padding:12px;max-width:520px;margin:10px auto 0;
+    padding:12px;max-width:560px;margin:10px auto 0;
   }
   .counter-lbl{font-size:14px;font-weight:900;color:#0f766e;margin-bottom:8px}
   .counter-ctrl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
   .cnt-btn{
-    min-width:56px;padding:10px 12px;border-radius:12px;border:2.5px solid #0f172a;
-    font-size:18px;font-weight:900;cursor:pointer;font-family:inherit;background:#fff;color:#0f172a;
+    min-width:52px;padding:9px 10px;border-radius:12px;border:2.5px solid #0f172a;
+    font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;background:#fff;color:#0f172a;
   }
   .cnt-btn.plus-ones,.cnt-btn.minus-ones{background:#dcfce7;border-color:#15803d;color:#15803d}
-  .cnt-btn.plus-tens,.cnt-btn.minus-tens{background:#fef3c7;border-color:#b45309;color:#b45309;font-size:15px}
+  .cnt-btn.plus-tens,.cnt-btn.minus-tens{background:#fef3c7;border-color:#b45309;color:#b45309;font-size:14px}
   .cnt-val{
-    min-width:74px;padding:6px 12px;border-radius:12px;
+    min-width:86px;padding:6px 12px;border-radius:12px;
     border:3px dashed #0369a1;background:#f0f9ff;color:#0c4a6e;
     font-size:28px;font-weight:900;text-align:center;
   }
@@ -456,19 +456,30 @@
   .ord-slot.s3{background:linear-gradient(135deg,#059669,#047857)}
   .ord-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 
-  /* === الجمع والطرح مع إعادة التجميع === */
+  /* === الجمع والطرح مع إعادة التجميع اليدوية + العداد === */
   .calc-sheet{
     display:inline-flex;flex-direction:column;gap:6px;
     background:#fff;border:3px solid #0f172a;border-radius:20px;
-    padding:16px 24px;margin:8px auto 12px;min-width:260px;
+    padding:14px 24px 18px;margin:8px auto 12px;min-width:290px;
     box-shadow:0 8px 18px rgba(15,23,42,.1);
     direction:ltr;unicode-bidi:isolate;
   }
+  .carry-row{display:flex;justify-content:flex-end;gap:12px;margin-bottom:2px}
+  .carry-btn{
+    min-width:46px;height:34px;border-radius:10px;
+    border:2px dashed #d97706;background:#fef3c7;color:#92400e;
+    font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;
+  }
+  .carry-btn.active{
+    border:2.5px solid #0f172a;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;
+    box-shadow:0 3px 8px rgba(234,88,12,.3);
+  }
+  .carry-btn.empty{border-color:transparent;background:transparent;cursor:default}
   .calc-row{
     display:flex;justify-content:flex-end;gap:12px;
     font-size:34px;font-weight:900;color:#0f172a;
   }
-  .calc-cell{min-width:44px;text-align:center}
+  .calc-cell{min-width:46px;text-align:center}
   .calc-op{color:#0f766e;margin-right:auto}
   .calc-line{height:3px;background:#0f172a;border-radius:2px;margin:2px 0}
   .calc-ans{
@@ -984,7 +995,7 @@
     var optsEl=document.getElementById("rOpts");opts.forEach(function(val){var b=document.createElement("button");b.type="button";b.className="opt";b.textContent=ar(val);b.onclick=function(){if(locked)return;if(val===ans){locked=true;handleAnswer(true,b);}else handleAnswer(false,b);};optsEl.appendChild(b);});
   }
 
-  // ٩) الصيغ العددية (محفوظ كما هو)
+  // ٩) الصيغ العددية (تصحيح اتجاه السهم ليتطابق مع العربية)
   function renderNumberForms(box){
     var bank=[
       {std:45218,word:"خمسة وأربعون ألفاً ومئتان وثمانية عشر",exp:"٨ + ١٠ + ٢٠٠ + ٥٠٠٠ + ٤٠٠٠٠"},
@@ -1005,9 +1016,9 @@
     ];
     var cycle=Math.floor(state.stars/5)%3, item=bank[(state.qIdx-1)%bank.length];
     var modes=[
-      {ask:"اختر الصيغة اللفظية للعدد القياسي:",show:ar(item.std),tag:"صيغة قياسية → صيغة لفظية",ans:item.word,field:"word"},
-      {ask:"اختر الصيغة التحليلية للعدد القياسي:",show:ar(item.std),tag:"صيغة قياسية → صيغة تحليلية",ans:item.exp,field:"exp"},
-      {ask:"اختر الصيغة القياسية المطابقة للصيغة اللفظية:",show:item.word,tag:"صيغة لفظية → صيغة قياسية",ans:ar(item.std),field:"std"}
+      {ask:"اختر الصيغة اللفظية للعدد القياسي:",show:ar(item.std),tag:"صيغة قياسية ← صيغة لفظية",ans:item.word,field:"word"},
+      {ask:"اختر الصيغة التحليلية للعدد القياسي:",show:ar(item.std),tag:"صيغة قياسية ← صيغة تحليلية",ans:item.exp,field:"exp"},
+      {ask:"اختر الصيغة القياسية المطابقة للصيغة اللفظية:",show:item.word,tag:"صيغة لفظية ← صيغة قياسية",ans:ar(item.std),field:"std"}
     ];
     var mode=modes[(state.qIdx+cycle-1)%modes.length], distractors=[];
     for(var i=0;i<bank.length&&distractors.length<3;i++){ if(bank[i].std===item.std)continue; var val=mode.field==="std"?ar(bank[i].std):bank[i][mode.field]; if(distractors.indexOf(val)===-1)distractors.push(val); }
@@ -1017,201 +1028,115 @@
     var optsEl=document.getElementById("fOpts"); opts.forEach(function(val){var b=document.createElement("button");b.type="button";b.className="forms-opt";b.textContent=val;b.onclick=function(){if(locked)return;if(val===mode.ans){locked=true;handleAnswer(true,b);}else handleAnswer(false,b);};optsEl.appendChild(b);});
   }
 
-  // ١٠) مقارنة الأعداد (٤ مستويات: ٣×٣، ٤×٤، ٥×٥، كوكتيل + زر تحقق)
+  // ١٠) مقارنة الأعداد (محفوظ كما هو)
   function renderCompareNumbers(box){
-    var banks = {
-      1:[
-        [345,354,"<"],[618,618,"="],[892,829,">"],[247,274,"<"],[530,503,">"],
-        [712,721,"<"],[409,409,"="],[965,956,">"],[184,214,"<"],[673,637,">"]
-      ],
-      2:[
-        [4582,4592,"<"],[7341,7341,"="],[9105,8995,">"],[3260,3264,"<"],[6421,6412,">"],
-        [5089,5809,"<"],[2736,2736,"="],[8410,8140,">"],[1954,2054,"<"],[6670,6607,">"]
-      ],
-      3:[
-        [45820,45920,"<"],[73415,73415,"="],[91050,89950,">"],[32604,32640,"<"],[64210,64120,">"],
-        [50890,58090,"<"],[27365,27365,"="],[84100,81400,">"],[19540,20540,"<"],[66700,66070,">"]
-      ],
-      4:[
-        [845,12450,"<"],[6420,46420,"<"],[95300,9850,">"],[725,2725,"<"],[54100,5410,">"],
-        [4980,34980,"<"],[8821,8821,"="],[312,13120,"<"],[76400,7640,">"],[619,56190,"<"]
-      ]
+    var banks={
+      1:[[345,354,"<"],[618,618,"="],[892,829,">"],[247,274,"<"],[530,503,">"],[712,721,"<"],[409,409,"="],[965,956,">"],[184,214,"<"],[673,637,">"]],
+      2:[[4582,4592,"<"],[7341,7341,"="],[9105,8995,">"],[3260,3264,"<"],[6421,6412,">"],[5089,5809,"<"],[2736,2736,"="],[8410,8140,">"],[1954,2054,"<"],[6670,6607,">"]],
+      3:[[45820,45920,"<"],[73415,73415,"="],[91050,89950,">"],[32604,32640,"<"],[64210,64120,">"],[50890,58090,"<"],[27365,27365,"="],[84100,81400,">"],[19540,20540,"<"],[66700,66070,">"]],
+      4:[[845,12450,"<"],[6420,46420,"<"],[95300,9850,">"],[725,2725,"<"],[54100,5410,">"],[4980,34980,"<"],[8821,8821,"="],[312,13120,"<"],[76400,7640,">"],[619,56190,"<"]]
     };
-    var lvl = state.cmpLevel || 1;
-    var list = banks[lvl] || banks[1];
-    var p = list[(state.qIdx - 1 + Math.floor(state.stars / 5)) % list.length];
-    var a = p[0], b = p[1], ans = p[2], pickedSym = null, locked = false;
-    var lvlLabels = {
-      1:"المستوى ١: ٣ خانات مقابل ٣ خانات",
-      2:"المستوى ٢: ٤ خانات مقابل ٤ خانات",
-      3:"المستوى ٣: ٥ خانات مقابل ٥ خانات",
-      4:"المستوى ٤ (كوكتيل): ٣ و ٤ و ٥ خانات"
-    };
-    box.innerHTML =
-      "<div class='buddy'><span>⚖️</span><span>مقارنة الأعداد</span></div>" +
-      "<div class='lvl-bar'>" +
-        "<button type='button' class='lvl-btn"+(lvl===1?" active":"")+"' data-clvl='1'>٣×٣</button>" +
-        "<button type='button' class='lvl-btn"+(lvl===2?" active":"")+"' data-clvl='2'>٤×٤</button>" +
-        "<button type='button' class='lvl-btn"+(lvl===3?" active":"")+"' data-clvl='3'>٥×٥</button>" +
-        "<button type='button' class='lvl-btn"+(lvl===4?" active":"")+"' data-clvl='4'>كوكتيل</button>" +
-      "</div>" +
-      "<div class='q-badge'>"+lvlLabels[lvl]+"</div>" +
-      "<div class='q-prompt'>اختر الرمز المناسب ثم اضغط «تحقق»:</div>" +
-      "<div class='cmp-arena'><div class='cmp-num'>"+ar(a)+"</div><div class='cmp-mid' id='cmpMid'>؟</div><div class='cmp-num'>"+ar(b)+"</div></div>" +
-      "<div class='cmp-btns' id='cmpBtns'></div>" +
-      "<button type='button' class='cnt-check' id='cmpChk' disabled>✓ تحقق</button>";
-
-    box.querySelectorAll("[data-clvl]").forEach(function(btn){
-      btn.onclick=function(){
-        state.cmpLevel = Number(btn.getAttribute("data-clvl"));
-        state.qIdx = 1; setMsg("",""); saveState(); renderCompareNumbers(box);
-      };
-    });
-
-    var wrap=document.getElementById("cmpBtns");
-    var chkBtn=document.getElementById("cmpChk");
-    [">","=","<"].forEach(function(sym){
-      var btn=document.createElement("button"); btn.type="button"; btn.className="cmp-btn"; btn.textContent=sym;
-      btn.onclick=function(){
-        if(locked)return;
-        pickedSym=sym; soundClick();
-        wrap.querySelectorAll(".cmp-btn").forEach(function(x){x.classList.remove("selected");});
-        btn.classList.add("selected");
-        var mid=document.getElementById("cmpMid"); mid.textContent=sym; mid.classList.add("picked");
-        chkBtn.disabled=false;
-      };
-      wrap.appendChild(btn);
-    });
-    chkBtn.onclick=function(){
-      if(locked||!pickedSym)return;
-      var selBtn=Array.from(wrap.querySelectorAll(".cmp-btn")).find(function(x){return x.textContent===pickedSym;});
-      if(pickedSym===ans){locked=true;handleAnswer(true,selBtn);}
-      else{handleAnswer(false,selBtn);}
-    };
+    var lvl=state.cmpLevel||1, list=banks[lvl]||banks[1], p=list[(state.qIdx-1+Math.floor(state.stars/5))%list.length];
+    var a=p[0],b=p[1],ans=p[2],pickedSym=null,locked=false;
+    var lvlLabels={1:"المستوى ١: ٣ خانات مقابل ٣ خانات",2:"المستوى ٢: ٤ خانات مقابل ٤ خانات",3:"المستوى ٣: ٥ خانات مقابل ٥ خانات",4:"المستوى ٤ (كوكتيل): ٣ و ٤ و ٥ خانات"};
+    box.innerHTML="<div class='buddy'><span>⚖️</span><span>مقارنة الأعداد</span></div><div class='lvl-bar'><button type='button' class='lvl-btn"+(lvl===1?" active":"")+"' data-clvl='1'>٣×٣</button><button type='button' class='lvl-btn"+(lvl===2?" active":"")+"' data-clvl='2'>٤×٤</button><button type='button' class='lvl-btn"+(lvl===3?" active":"")+"' data-clvl='3'>٥×٥</button><button type='button' class='lvl-btn"+(lvl===4?" active":"")+"' data-clvl='4'>كوكتيل</button></div><div class='q-badge'>"+lvlLabels[lvl]+"</div><div class='q-prompt'>اختر الرمز المناسب ثم اضغط «تحقق»:</div><div class='cmp-arena'><div class='cmp-num'>"+ar(a)+"</div><div class='cmp-mid' id='cmpMid'>؟</div><div class='cmp-num'>"+ar(b)+"</div></div><div class='cmp-btns' id='cmpBtns'></div><button type='button' class='cnt-check' id='cmpChk' disabled>✓ تحقق</button>";
+    box.querySelectorAll("[data-clvl]").forEach(function(btn){btn.onclick=function(){state.cmpLevel=Number(btn.getAttribute("data-clvl"));state.qIdx=1;setMsg("","");saveState();renderCompareNumbers(box);};});
+    var wrap=document.getElementById("cmpBtns"), chkBtn=document.getElementById("cmpChk");
+    [">","=","<"].forEach(function(sym){var btn=document.createElement("button");btn.type="button";btn.className="cmp-btn";btn.textContent=sym;btn.onclick=function(){if(locked)return;pickedSym=sym;soundClick();wrap.querySelectorAll(".cmp-btn").forEach(function(x){x.classList.remove("selected");});btn.classList.add("selected");var mid=document.getElementById("cmpMid");mid.textContent=sym;mid.classList.add("picked");chkBtn.disabled=false;};wrap.appendChild(btn);});
+    chkBtn.onclick=function(){if(locked||!pickedSym)return;var selBtn=Array.from(wrap.querySelectorAll(".cmp-btn")).find(function(x){return x.textContent===pickedSym;});if(pickedSym===ans){locked=true;handleAnswer(true,selBtn);}else{handleAnswer(false,selBtn);}};
   }
 
-  // ١١) ترتيب الأعداد (٤ مستويات: ٣، ٤، ٥، كوكتيل + يمين ← يسار + تحديد واضح للاتجاه + زر تحقق)
+  // ١١) ترتيب الأعداد (محفوظ كما هو)
   function renderOrderNumbers(box){
-    var banks = {
-      1:[
-        {dir:"asc", nums:[482,195,634,278]},
-        {dir:"desc",nums:[543,819,324,675]},
-        {dir:"asc", nums:[901,456,723,128]},
-        {dir:"desc",nums:[384,951,602,498]},
-        {dir:"asc", nums:[550,229,884,317]},
-        {dir:"desc",nums:[712,309,945,610]}
-      ],
-      2:[
-        {dir:"asc", nums:[4821,1950,6340,2789]},
-        {dir:"desc",nums:[5432,8190,3241,6750]},
-        {dir:"asc", nums:[9012,4567,7230,1284]},
-        {dir:"desc",nums:[3840,9510,6025,4980]},
-        {dir:"asc", nums:[5501,2290,8840,3175]},
-        {dir:"desc",nums:[7120,3095,9450,6108]}
-      ],
-      3:[
-        {dir:"asc", nums:[48210,19500,63400,27890]},
-        {dir:"desc",nums:[54320,81900,32410,67500]},
-        {dir:"asc", nums:[90120,45670,72300,12840]},
-        {dir:"desc",nums:[38400,95100,60250,49800]},
-        {dir:"asc", nums:[55010,22900,88400,31750]},
-        {dir:"desc",nums:[71200,30950,94500,61080]}
-      ],
-      4:[
-        {dir:"asc", nums:[482,19500,6340,27890]},
-        {dir:"desc",nums:[5430,81900,324,67500]},
-        {dir:"asc", nums:[90120,456,7230,12840]},
-        {dir:"desc",nums:[384,95100,60250,4980]},
-        {dir:"asc", nums:[550,22900,88400,3175]},
-        {dir:"desc",nums:[71200,309,9450,61080]}
-      ]
+    var banks={
+      1:[{dir:"asc",nums:[482,195,634,278]},{dir:"desc",nums:[543,819,324,675]},{dir:"asc",nums:[901,456,723,128]},{dir:"desc",nums:[384,951,602,498]},{dir:"asc",nums:[550,229,884,317]},{dir:"desc",nums:[712,309,945,610]}],
+      2:[{dir:"asc",nums:[4821,1950,6340,2789]},{dir:"desc",nums:[5432,8190,3241,6750]},{dir:"asc",nums:[9012,4567,7230,1284]},{dir:"desc",nums:[3840,9510,6025,4980]},{dir:"asc",nums:[5501,2290,8840,3175]},{dir:"desc",nums:[7120,3095,9450,6108]}],
+      3:[{dir:"asc",nums:[48210,19500,63400,27890]},{dir:"desc",nums:[54320,81900,32410,67500]},{dir:"asc",nums:[90120,45670,72300,12840]},{dir:"desc",nums:[38400,95100,60250,49800]},{dir:"asc",nums:[55010,22900,88400,31750]},{dir:"desc",nums:[71200,30950,94500,61080]}],
+      4:[{dir:"asc",nums:[482,19500,6340,27890]},{dir:"desc",nums:[5430,81900,324,67500]},{dir:"asc",nums:[90120,456,7230,12840]},{dir:"desc",nums:[384,95100,60250,4980]},{dir:"asc",nums:[550,22900,88400,3175]},{dir:"desc",nums:[71200,309,9450,61080]}]
     };
-    var lvl = state.ordLevel || 1;
-    var list = banks[lvl] || banks[1];
-    var cur = list[(state.qIdx - 1 + Math.floor(state.stars / 5)) % list.length];
-    var dirTxt = cur.dir === "asc" ? "من الأصغر إلى الأكبر (تصاعدياً)" : "من الأكبر إلى الأصغر (تنازلياً)";
-    var expected = cur.nums.slice().sort(function(x,y){return cur.dir==="asc"?x-y:y-x;});
-    var picked = [], locked = false;
-    var lvlTitles = {
-      1:"٣ خانات",
-      2:"٤ خانات",
-      3:"٥ خانات",
-      4:"كوكتيل (٣–٥ خانات)"
-    };
+    var lvl=state.ordLevel||1, list=banks[lvl]||banks[1], cur=list[(state.qIdx-1+Math.floor(state.stars/5))%list.length];
+    var dirTxt=cur.dir==="asc"?"من الأصغر إلى الأكبر (تصاعدياً)":"من الأكبر إلى الأصغر (تنازلياً)";
+    var expected=cur.nums.slice().sort(function(x,y){return cur.dir==="asc"?x-y:y-x;}), picked=[], locked=false;
+    var lvlTitles={1:"٣ خانات",2:"٤ خانات",3:"٥ خانات",4:"كوكتيل (٣–٥ خانات)"};
     function draw(){
-      var slotsHtml=expected.map(function(_,i){
-        var v=picked[i];
-        return "<div class='ord-slot"+(v!==undefined?" filled s"+i:"")+"'><span class='ord-slot-rank'>"+ar(i+1)+"</span>"+(v!==undefined?ar(v):"؟")+"</div>";
-      }).join("");
+      var slotsHtml=expected.map(function(_,i){var v=picked[i];return "<div class='ord-slot"+(v!==undefined?" filled s"+i:"")+"'><span class='ord-slot-rank'>"+ar(i+1)+"</span>"+(v!==undefined?ar(v):"؟")+"</div>";}).join("");
       var full=picked.length===expected.length;
-      box.innerHTML=
-        "<div class='buddy'><span>📊</span><span>ترتيب الأعداد</span></div>" +
-        "<div class='lvl-bar'>" +
-          "<button type='button' class='lvl-btn"+(lvl===1?" active":"")+"' data-olvl='1'>٣ خانات</button>" +
-          "<button type='button' class='lvl-btn"+(lvl===2?" active":"")+"' data-olvl='2'>٤ خانات</button>" +
-          "<button type='button' class='lvl-btn"+(lvl===3?" active":"")+"' data-olvl='3'>٥ خانات</button>" +
-          "<button type='button' class='lvl-btn"+(lvl===4?" active":"")+"' data-olvl='4'>كوكتيل</button>" +
-        "</div>" +
-        "<div><span class='ord-dir-banner"+(cur.dir==="desc"?" desc":"")+"'>"+(cur.dir==="asc"?"⬆️":"⬇️")+" "+dirTxt+" • "+lvlTitles[lvl]+" • من اليمين ⬅️</span></div>" +
-        "<div class='q-prompt'>اضغط على الأعداد لملء الخانات ثم اضغط «تحقق»:</div>" +
-        "<div class='ord-slots'>"+slotsHtml+"</div>" +
-        "<div class='ord-pool' id='ordPool'></div>" +
-        "<div class='ord-actions'><button type='button' class='cnt-check' id='ordChk' "+(full&&!locked?"":"disabled")+">✓ تحقق</button><button type='button' class='btn' id='ordRst'>↺ إعادة الترتيب</button></div>";
-
-      box.querySelectorAll("[data-olvl]").forEach(function(btn){
-        btn.onclick=function(){
-          state.ordLevel = Number(btn.getAttribute("data-olvl"));
-          state.qIdx = 1; setMsg("",""); saveState(); renderOrderNumbers(box);
-        };
-      });
-
+      box.innerHTML="<div class='buddy'><span>📊</span><span>ترتيب الأعداد</span></div><div class='lvl-bar'><button type='button' class='lvl-btn"+(lvl===1?" active":"")+"' data-olvl='1'>٣ خانات</button><button type='button' class='lvl-btn"+(lvl===2?" active":"")+"' data-olvl='2'>٤ خانات</button><button type='button' class='lvl-btn"+(lvl===3?" active":"")+"' data-olvl='3'>٥ خانات</button><button type='button' class='lvl-btn"+(lvl===4?" active":"")+"' data-olvl='4'>كوكتيل</button></div><div><span class='ord-dir-banner"+(cur.dir==="desc"?" desc":"")+"'>"+(cur.dir==="asc"?"⬆️":"⬇️")+" "+dirTxt+" • "+lvlTitles[lvl]+" • من اليمين ⬅️</span></div><div class='q-prompt'>اضغط على الأعداد لملء الخانات ثم اضغط «تحقق»:</div><div class='ord-slots'>"+slotsHtml+"</div><div class='ord-pool' id='ordPool'></div><div class='ord-actions'><button type='button' class='cnt-check' id='ordChk' "+(full&&!locked?"":"disabled")+">✓ تحقق</button><button type='button' class='btn' id='ordRst'>↺ إعادة الترتيب</button></div>";
+      box.querySelectorAll("[data-olvl]").forEach(function(btn){btn.onclick=function(){state.ordLevel=Number(btn.getAttribute("data-olvl"));state.qIdx=1;setMsg("","");saveState();renderOrderNumbers(box);};});
       var pool=document.getElementById("ordPool");
-      cur.nums.forEach(function(num){
-        var used=picked.indexOf(num)!==-1;
-        var b=document.createElement("button"); b.type="button"; b.className="ord-card"+(used?" picked":""); b.disabled=used||locked; b.textContent=ar(num);
-        b.onclick=function(){ if(used||locked||picked.length>=expected.length)return; soundClick(); picked.push(num); draw(); };
-        pool.appendChild(b);
-      });
-      document.getElementById("ordChk").onclick=function(){
-        if(locked||!full)return;
-        var ok=picked.every(function(val,i){return val===expected[i];});
-        if(ok)locked=true;
-        handleAnswer(ok,null);
-        if(!ok){picked=[];draw();}
-      };
+      cur.nums.forEach(function(num){var used=picked.indexOf(num)!==-1;var b=document.createElement("button");b.type="button";b.className="ord-card"+(used?" picked":"");b.disabled=used||locked;b.textContent=ar(num);b.onclick=function(){if(used||locked||picked.length>=expected.length)return;soundClick();picked.push(num);draw();};pool.appendChild(b);});
+      document.getElementById("ordChk").onclick=function(){if(locked||!full)return;var ok=picked.every(function(val,i){return val===expected[i];});if(ok)locked=true;handleAnswer(ok,null);if(!ok){picked=[];draw();}};
       document.getElementById("ordRst").onclick=function(){if(locked)return;picked=[];soundClick();setMsg("","");draw();};
     }
     draw();
   }
 
-  // ١٢) الطرح مع إعادة التجميع (محفوظ كما هو)
+  // ١٢) الطرح مع إعادة التجميع (بدون حظ + عدّاد + استلاف يدوي فوق المنازل)
   function renderSubBorrow(box){
-    var cases=[[642,278],[803,456],[521,194],[910,367],[735,489]];
-    var c=cases[(state.qIdx-1)%cases.length], a=c[0], b=c[1], ans=a-b;
-    var opts=shuffle([ans, ans+100, Math.abs(ans-100), ans+10]);
-    var aD=String(a).split(""), bD=String(b).split(""), locked=false;
-    box.innerHTML="<div class='buddy'><span>➖</span><span>الطرح مع إعادة التجميع</span></div><div class='q-badge'>تذكّر الاستلاف من المنزلة المجاورة عند الحاجة</div><div class='q-prompt'>أوجد ناتج الطرح:</div><div class='calc-sheet'><div class='calc-row'><span class='calc-cell'>"+ar(aD[0])+"</span><span class='calc-cell'>"+ar(aD[1])+"</span><span class='calc-cell'>"+ar(aD[2])+"</span></div><div class='calc-row'><span class='calc-op'>−</span><span class='calc-cell'>"+ar(bD[0])+"</span><span class='calc-cell'>"+ar(bD[1])+"</span><span class='calc-cell'>"+ar(bD[2])+"</span></div><div class='calc-line'></div><div class='calc-ans'><span id='subAns'>؟</span></div></div><div class='opts' id='subOpts'></div>";
-    var wrap=document.getElementById("subOpts");
-    opts.forEach(function(val){
-      var btn=document.createElement("button"); btn.type="button"; btn.className="opt"; btn.textContent=ar(val);
-      btn.onclick=function(){if(locked)return;document.getElementById("subAns").textContent=ar(val);if(val===ans){locked=true;handleAnswer(true,btn);}else handleAnswer(false,btn);};
-      wrap.appendChild(btn);
-    });
+    var cases=[
+      {a:642,b:278,needBorrow:[true,true,false]},
+      {a:803,b:456,needBorrow:[true,true,false]},
+      {a:521,b:194,needBorrow:[true,true,false]},
+      {a:910,b:367,needBorrow:[true,true,false]},
+      {a:735,b:489,needBorrow:[true,true,false]}
+    ];
+    var cur=cases[(state.qIdx-1)%cases.length], ans=cur.a-cur.b;
+    var aD=String(cur.a).split(""), bD=String(cur.b).split("");
+    var borrowMarks=[false,false,false], userAns=0, locked=false;
+    function draw(){
+      var marksHtml="<div class='carry-row'>"+borrowMarks.map(function(m,idx){
+        if(idx===2) return "<span class='carry-btn empty'></span>";
+        return "<button type='button' class='carry-btn"+(m?" active":"")+"' data-bm='"+idx+"'>"+(m?"استلاف":"سلف")+"</button>";
+      }).join("")+"</div>";
+      box.innerHTML="<div class='buddy'><span>➖</span><span>الطرح مع إعادة التجميع</span></div><div class='q-badge'>اضغط «سلف» فوق المنزلة عند الاستلاف ثم اكتب الناتج بالعداد</div><div class='q-prompt'>أوجد ناتج الطرح:</div><div class='calc-sheet'>"+marksHtml+"<div class='calc-row'><span class='calc-cell'>"+ar(aD[0])+"</span><span class='calc-cell'>"+ar(aD[1])+"</span><span class='calc-cell'>"+ar(aD[2])+"</span></div><div class='calc-row'><span class='calc-op'>−</span><span class='calc-cell'>"+ar(bD[0])+"</span><span class='calc-cell'>"+ar(bD[1])+"</span><span class='calc-cell'>"+ar(bD[2])+"</span></div><div class='calc-line'></div><div class='calc-ans'><span id='subVal'>"+ar(userAns)+"</span></div></div><div class='counter-wrap'><div class='counter-lbl'>العداد: اكتب ناتج الطرح ثم اضغط «تحقق»:</div><div class='counter-ctrl'><button class='cnt-btn plus-tens' id='sp100' type='button'>+١٠٠</button><button class='cnt-btn plus-tens' id='sp10' type='button'>+١٠</button><button class='cnt-btn plus-ones' id='sp1' type='button'>+١</button><span class='cnt-val' id='subCntVal'>"+ar(userAns)+"</span><button class='cnt-btn minus-ones' id='sm1' type='button'>−١</button><button class='cnt-btn minus-tens' id='sm10' type='button'>−١٠</button><button class='cnt-btn minus-tens' id='sm100' type='button'>−١٠٠</button><button class='cnt-check' id='subChk' type='button'>✓ تحقق</button></div></div>";
+      box.querySelectorAll("[data-bm]").forEach(function(btn){btn.onclick=function(){if(locked)return;var i=Number(btn.getAttribute("data-bm"));borrowMarks[i]=!borrowMarks[i];soundClick();draw();};});
+      function step(d){if(!locked){userAns=Math.max(0,Math.min(999,userAns+d));document.getElementById("subCntVal").classList.remove("bad");draw();}}
+      document.getElementById("sp100").onclick=function(){step(100);}; document.getElementById("sp10").onclick=function(){step(10);}; document.getElementById("sp1").onclick=function(){step(1);};
+      document.getElementById("sm1").onclick=function(){step(-1);}; document.getElementById("sm10").onclick=function(){step(-10);}; document.getElementById("sm100").onclick=function(){step(-100);};
+      document.getElementById("subChk").onclick=function(){
+        if(locked)return;
+        var marksOk=borrowMarks[0]===cur.needBorrow[0] && borrowMarks[1]===cur.needBorrow[1];
+        if(!marksOk){soundBad();setMsg("تأكد من وضع علامة «استلاف» فوق المنازل التي تحتاج استلافاً!","no");return;}
+        var slot=document.getElementById("subCntVal");
+        if(userAns===ans){locked=true;slot.classList.add("good");handleAnswer(true,null);}
+        else{slot.classList.add("bad");handleAnswer(false,null);}
+      };
+    }
+    draw();
   }
 
-  // ١٣) الجمع مع إعادة التجميع (محفوظ كما هو)
+  // ١٣) الجمع مع إعادة التجميع (بدون حظ + عدّاد + نقل يدوي فوق المنازل)
   function renderAddRegroup(box){
-    var cases=[[487,265],[659,184],[378,496],[546,378],[729,195]];
-    var c=cases[(state.qIdx-1)%cases.length], a=c[0], b=c[1], ans=a+b;
-    var opts=shuffle([ans, ans+100, ans-100, ans+10]);
-    var aD=String(a).split(""), bD=String(b).split(""), locked=false;
-    box.innerHTML="<div class='buddy'><span>➕</span><span>الجمع مع إعادة التجميع</span></div><div class='q-badge'>اجمع المنازل ثم انقل العشرات أو المئات للأعلى</div><div class='q-prompt'>أوجد ناتج الجمع:</div><div class='calc-sheet'><div class='calc-row'><span class='calc-cell'>"+ar(aD[0])+"</span><span class='calc-cell'>"+ar(aD[1])+"</span><span class='calc-cell'>"+ar(aD[2])+"</span></div><div class='calc-row'><span class='calc-op'>+</span><span class='calc-cell'>"+ar(bD[0])+"</span><span class='calc-cell'>"+ar(bD[1])+"</span><span class='calc-cell'>"+ar(bD[2])+"</span></div><div class='calc-line'></div><div class='calc-ans'><span id='addAns'>؟</span></div></div><div class='opts' id='addOpts'></div>";
-    var wrap=document.getElementById("addOpts");
-    opts.forEach(function(val){
-      var btn=document.createElement("button"); btn.type="button"; btn.className="opt"; btn.textContent=ar(val);
-      btn.onclick=function(){if(locked)return;document.getElementById("addAns").textContent=ar(val);if(val===ans){locked=true;handleAnswer(true,btn);}else handleAnswer(false,btn);};
-      wrap.appendChild(btn);
-    });
+    var cases=[
+      {a:487,b:265,needCarry:[true,true,false]},
+      {a:659,b:184,needCarry:[true,true,false]},
+      {a:378,b:496,needCarry:[true,true,false]},
+      {a:546,b:378,needCarry:[true,true,false]},
+      {a:729,b:195,needCarry:[true,true,false]}
+    ];
+    var cur=cases[(state.qIdx-1)%cases.length], ans=cur.a+cur.b;
+    var aD=String(cur.a).split(""), bD=String(cur.b).split("");
+    var carryMarks=[false,false,false], userAns=0, locked=false;
+    function draw(){
+      var marksHtml="<div class='carry-row'>"+carryMarks.map(function(m,idx){
+        if(idx===2) return "<span class='carry-btn empty'></span>";
+        return "<button type='button' class='carry-btn"+(m?" active":"")+"' data-cm='"+idx+"'>"+(m?"١":"نقل")+"</button>";
+      }).join("")+"</div>";
+      box.innerHTML="<div class='buddy'><span>➕</span><span>الجمع مع إعادة التجميع</span></div><div class='q-badge'>إذا كان مجموع المنزلة أكبر من ٩ ضع «١» في خانة النقل فوقها</div><div class='q-prompt'>أوجد ناتج الجمع:</div><div class='calc-sheet'>"+marksHtml+"<div class='calc-row'><span class='calc-cell'>"+ar(aD[0])+"</span><span class='calc-cell'>"+ar(aD[1])+"</span><span class='calc-cell'>"+ar(aD[2])+"</span></div><div class='calc-row'><span class='calc-op'>+</span><span class='calc-cell'>"+ar(bD[0])+"</span><span class='calc-cell'>"+ar(bD[1])+"</span><span class='calc-cell'>"+ar(bD[2])+"</span></div><div class='calc-line'></div><div class='calc-ans'><span id='addVal'>"+ar(userAns)+"</span></div></div><div class='counter-wrap'><div class='counter-lbl'>العداد: اكتب ناتج الجمع ثم اضغط «تحقق»:</div><div class='counter-ctrl'><button class='cnt-btn plus-tens' id='ap100' type='button'>+١٠٠</button><button class='cnt-btn plus-tens' id='ap10' type='button'>+١٠</button><button class='cnt-btn plus-ones' id='ap1' type='button'>+١</button><span class='cnt-val' id='addCntVal'>"+ar(userAns)+"</span><button class='cnt-btn minus-ones' id='am1' type='button'>−١</button><button class='cnt-btn minus-tens' id='am10' type='button'>−١٠</button><button class='cnt-btn minus-tens' id='am100' type='button'>−١٠٠</button><button class='cnt-check' id='addChk' type='button'>✓ تحقق</button></div></div>";
+      box.querySelectorAll("[data-cm]").forEach(function(btn){btn.onclick=function(){if(locked)return;var i=Number(btn.getAttribute("data-cm"));carryMarks[i]=!carryMarks[i];soundClick();draw();};});
+      function step(d){if(!locked){userAns=Math.max(0,Math.min(1999,userAns+d));document.getElementById("addCntVal").classList.remove("bad");draw();}}
+      document.getElementById("ap100").onclick=function(){step(100);}; document.getElementById("ap10").onclick=function(){step(10);}; document.getElementById("ap1").onclick=function(){step(1);};
+      document.getElementById("am1").onclick=function(){step(-1);}; document.getElementById("am10").onclick=function(){step(-10);}; document.getElementById("am100").onclick=function(){step(-100);};
+      document.getElementById("addChk").onclick=function(){
+        if(locked)return;
+        var marksOk=carryMarks[0]===cur.needCarry[0] && carryMarks[1]===cur.needCarry[1];
+        if(!marksOk){soundBad();setMsg("تأكد من وضع «١» في خانة النقل فوق المنزلة التي تجاوز مجموعها ٩!","no");return;}
+        var slot=document.getElementById("addCntVal");
+        if(userAns===ans){locked=true;slot.classList.add("good");handleAnswer(true,null);}
+        else{slot.classList.add("bad");handleAnswer(false,null);}
+      };
+    }
+    draw();
   }
 
   document.getElementById("playerNameInp").addEventListener("change",function(e){state.playerName=e.target.value.trim()||"البطل";saveState();renderGame();});
