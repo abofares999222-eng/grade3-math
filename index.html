@@ -456,7 +456,7 @@
   .ord-slot.s3{background:linear-gradient(135deg,#059669,#047857)}
   .ord-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 
-  /* === الجمع والطرح مع إعادة التجميع اليدوية + العداد === */
+  /* === الجمع والطرح مع إعادة التجميع اليدوية + توازن الأعمدة === */
   .calc-sheet{
     display:inline-flex;flex-direction:column;gap:6px;
     background:#fff;border:3px solid #0f172a;border-radius:20px;
@@ -662,6 +662,12 @@
   function ar(n){ return String(n).replace(/\d/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
   function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
   function shuffle(arr){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=rand(0,i),t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+  // دالة لبناء خلايا الناتج متوازية تحت عمود الآحاد والعشرات والمئات
+  function renderAnsCells(num){
+    var s = String(num).split("");
+    return s.map(function(ch){ return "<span class='calc-cell'>"+ar(ch)+"</span>"; }).join("");
+  }
 
   function defaultState(){
     return {playerName:"البطل",stars:0,days:0,lives:3,qIdx:1,sound:true,curGame:"mul",doneToday:{},mulTable:2,divTable:6,cmpLevel:1,ordLevel:1};
@@ -995,7 +1001,7 @@
     var optsEl=document.getElementById("rOpts");opts.forEach(function(val){var b=document.createElement("button");b.type="button";b.className="opt";b.textContent=ar(val);b.onclick=function(){if(locked)return;if(val===ans){locked=true;handleAnswer(true,b);}else handleAnswer(false,b);};optsEl.appendChild(b);});
   }
 
-  // ٩) الصيغ العددية (تصحيح اتجاه السهم ليتطابق مع العربية)
+  // ٩) الصيغ العددية (محفوظ كما هو)
   function renderNumberForms(box){
     var bank=[
       {std:45218,word:"خمسة وأربعون ألفاً ومئتان وثمانية عشر",exp:"٨ + ١٠ + ٢٠٠ + ٥٠٠٠ + ٤٠٠٠٠"},
@@ -1071,7 +1077,7 @@
     draw();
   }
 
-  // ١٢) الطرح مع إعادة التجميع (بدون حظ + عدّاد + استلاف يدوي فوق المنازل)
+  // ١٢) الطرح مع إعادة التجميع (توازن الأعمدة مع النواتج)
   function renderSubBorrow(box){
     var cases=[
       {a:642,b:278,needBorrow:[true,true,false]},
@@ -1088,7 +1094,7 @@
         if(idx===2) return "<span class='carry-btn empty'></span>";
         return "<button type='button' class='carry-btn"+(m?" active":"")+"' data-bm='"+idx+"'>"+(m?"استلاف":"سلف")+"</button>";
       }).join("")+"</div>";
-      box.innerHTML="<div class='buddy'><span>➖</span><span>الطرح مع إعادة التجميع</span></div><div class='q-badge'>اضغط «سلف» فوق المنزلة عند الاستلاف ثم اكتب الناتج بالعداد</div><div class='q-prompt'>أوجد ناتج الطرح:</div><div class='calc-sheet'>"+marksHtml+"<div class='calc-row'><span class='calc-cell'>"+ar(aD[0])+"</span><span class='calc-cell'>"+ar(aD[1])+"</span><span class='calc-cell'>"+ar(aD[2])+"</span></div><div class='calc-row'><span class='calc-op'>−</span><span class='calc-cell'>"+ar(bD[0])+"</span><span class='calc-cell'>"+ar(bD[1])+"</span><span class='calc-cell'>"+ar(bD[2])+"</span></div><div class='calc-line'></div><div class='calc-ans'><span id='subVal'>"+ar(userAns)+"</span></div></div><div class='counter-wrap'><div class='counter-lbl'>العداد: اكتب ناتج الطرح ثم اضغط «تحقق»:</div><div class='counter-ctrl'><button class='cnt-btn plus-tens' id='sp100' type='button'>+١٠٠</button><button class='cnt-btn plus-tens' id='sp10' type='button'>+١٠</button><button class='cnt-btn plus-ones' id='sp1' type='button'>+١</button><span class='cnt-val' id='subCntVal'>"+ar(userAns)+"</span><button class='cnt-btn minus-ones' id='sm1' type='button'>−١</button><button class='cnt-btn minus-tens' id='sm10' type='button'>−١٠</button><button class='cnt-btn minus-tens' id='sm100' type='button'>−١٠٠</button><button class='cnt-check' id='subChk' type='button'>✓ تحقق</button></div></div>";
+      box.innerHTML="<div class='buddy'><span>➖</span><span>الطرح مع إعادة التجميع</span></div><div class='q-badge'>اضغط «سلف» فوق المنزلة عند الاستلاف ثم اكتب الناتج بالعداد</div><div class='q-prompt'>أوجد ناتج الطرح:</div><div class='calc-sheet'>"+marksHtml+"<div class='calc-row'><span class='calc-cell'>"+ar(aD[0])+"</span><span class='calc-cell'>"+ar(aD[1])+"</span><span class='calc-cell'>"+ar(aD[2])+"</span></div><div class='calc-row'><span class='calc-op'>−</span><span class='calc-cell'>"+ar(bD[0])+"</span><span class='calc-cell'>"+ar(bD[1])+"</span><span class='calc-cell'>"+ar(bD[2])+"</span></div><div class='calc-line'></div><div class='calc-ans' id='subVal'>"+renderAnsCells(userAns)+"</div></div><div class='counter-wrap'><div class='counter-lbl'>العداد: اكتب ناتج الطرح ثم اضغط «تحقق»:</div><div class='counter-ctrl'><button class='cnt-btn plus-tens' id='sp100' type='button'>+١٠٠</button><button class='cnt-btn plus-tens' id='sp10' type='button'>+١٠</button><button class='cnt-btn plus-ones' id='sp1' type='button'>+١</button><span class='cnt-val' id='subCntVal'>"+ar(userAns)+"</span><button class='cnt-btn minus-ones' id='sm1' type='button'>−١</button><button class='cnt-btn minus-tens' id='sm10' type='button'>−١٠</button><button class='cnt-btn minus-tens' id='sm100' type='button'>−١٠٠</button><button class='cnt-check' id='subChk' type='button'>✓ تحقق</button></div></div>";
       box.querySelectorAll("[data-bm]").forEach(function(btn){btn.onclick=function(){if(locked)return;var i=Number(btn.getAttribute("data-bm"));borrowMarks[i]=!borrowMarks[i];soundClick();draw();};});
       function step(d){if(!locked){userAns=Math.max(0,Math.min(999,userAns+d));document.getElementById("subCntVal").classList.remove("bad");draw();}}
       document.getElementById("sp100").onclick=function(){step(100);}; document.getElementById("sp10").onclick=function(){step(10);}; document.getElementById("sp1").onclick=function(){step(1);};
@@ -1105,7 +1111,7 @@
     draw();
   }
 
-  // ١٣) الجمع مع إعادة التجميع (بدون حظ + عدّاد + نقل يدوي فوق المنازل)
+  // ١٣) الجمع مع إعادة التجميع (توازن الأعمدة مع النواتج)
   function renderAddRegroup(box){
     var cases=[
       {a:487,b:265,needCarry:[true,true,false]},
@@ -1122,7 +1128,7 @@
         if(idx===2) return "<span class='carry-btn empty'></span>";
         return "<button type='button' class='carry-btn"+(m?" active":"")+"' data-cm='"+idx+"'>"+(m?"١":"نقل")+"</button>";
       }).join("")+"</div>";
-      box.innerHTML="<div class='buddy'><span>➕</span><span>الجمع مع إعادة التجميع</span></div><div class='q-badge'>إذا كان مجموع المنزلة أكبر من ٩ ضع «١» في خانة النقل فوقها</div><div class='q-prompt'>أوجد ناتج الجمع:</div><div class='calc-sheet'>"+marksHtml+"<div class='calc-row'><span class='calc-cell'>"+ar(aD[0])+"</span><span class='calc-cell'>"+ar(aD[1])+"</span><span class='calc-cell'>"+ar(aD[2])+"</span></div><div class='calc-row'><span class='calc-op'>+</span><span class='calc-cell'>"+ar(bD[0])+"</span><span class='calc-cell'>"+ar(bD[1])+"</span><span class='calc-cell'>"+ar(bD[2])+"</span></div><div class='calc-line'></div><div class='calc-ans'><span id='addVal'>"+ar(userAns)+"</span></div></div><div class='counter-wrap'><div class='counter-lbl'>العداد: اكتب ناتج الجمع ثم اضغط «تحقق»:</div><div class='counter-ctrl'><button class='cnt-btn plus-tens' id='ap100' type='button'>+١٠٠</button><button class='cnt-btn plus-tens' id='ap10' type='button'>+١٠</button><button class='cnt-btn plus-ones' id='ap1' type='button'>+١</button><span class='cnt-val' id='addCntVal'>"+ar(userAns)+"</span><button class='cnt-btn minus-ones' id='am1' type='button'>−١</button><button class='cnt-btn minus-tens' id='am10' type='button'>−١٠</button><button class='cnt-btn minus-tens' id='am100' type='button'>−١٠٠</button><button class='cnt-check' id='addChk' type='button'>✓ تحقق</button></div></div>";
+      box.innerHTML="<div class='buddy'><span>➕</span><span>الجمع مع إعادة التجميع</span></div><div class='q-badge'>إذا كان مجموع المنزلة أكبر من ٩ ضع «١» في خانة النقل فوقها</div><div class='q-prompt'>أوجد ناتج الجمع:</div><div class='calc-sheet'>"+marksHtml+"<div class='calc-row'><span class='calc-cell'>"+ar(aD[0])+"</span><span class='calc-cell'>"+ar(aD[1])+"</span><span class='calc-cell'>"+ar(aD[2])+"</span></div><div class='calc-row'><span class='calc-op'>+</span><span class='calc-cell'>"+ar(bD[0])+"</span><span class='calc-cell'>"+ar(bD[1])+"</span><span class='calc-cell'>"+ar(bD[2])+"</span></div><div class='calc-line'></div><div class='calc-ans' id='addVal'>"+renderAnsCells(userAns)+"</div></div><div class='counter-wrap'><div class='counter-lbl'>العداد: اكتب ناتج الجمع ثم اضغط «تحقق»:</div><div class='counter-ctrl'><button class='cnt-btn plus-tens' id='ap100' type='button'>+١٠٠</button><button class='cnt-btn plus-tens' id='ap10' type='button'>+١٠</button><button class='cnt-btn plus-ones' id='ap1' type='button'>+١</button><span class='cnt-val' id='addCntVal'>"+ar(userAns)+"</span><button class='cnt-btn minus-ones' id='am1' type='button'>−١</button><button class='cnt-btn minus-tens' id='am10' type='button'>−١٠</button><button class='cnt-btn minus-tens' id='am100' type='button'>−١٠٠</button><button class='cnt-check' id='addChk' type='button'>✓ تحقق</button></div></div>";
       box.querySelectorAll("[data-cm]").forEach(function(btn){btn.onclick=function(){if(locked)return;var i=Number(btn.getAttribute("data-cm"));carryMarks[i]=!carryMarks[i];soundClick();draw();};});
       function step(d){if(!locked){userAns=Math.max(0,Math.min(1999,userAns+d));document.getElementById("addCntVal").classList.remove("bad");draw();}}
       document.getElementById("ap100").onclick=function(){step(100);}; document.getElementById("ap10").onclick=function(){step(10);}; document.getElementById("ap1").onclick=function(){step(1);};
