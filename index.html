@@ -400,22 +400,42 @@
   .cmp-btn.good{background:#dcfce7!important;border-color:#16a34a!important;color:#166534}
   .cmp-btn.bad{background:#fee2e2!important;border-color:#dc2626!important;color:#991b1b}
 
-  /* === ترتيب الأعداد === */
-  .ord-pool{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:620px;margin:10px auto 14px}
+  /* === ترتيب الأعداد (يمين ← يسار بألوان جذابة) === */
+  .ord-dir-banner{
+    display:inline-flex;align-items:center;gap:8px;
+    background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;
+    border-radius:999px;padding:6px 16px;font-size:13px;font-weight:900;
+    margin-bottom:8px;box-shadow:0 4px 10px rgba(124,58,237,.22);
+  }
+  .ord-pool{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:640px;margin:10px auto 14px}
   .ord-card{
-    min-width:128px;padding:14px 18px;border-radius:16px;
-    background:linear-gradient(180deg,#fff 0%,#fef3c7 100%);
+    min-width:132px;padding:14px 18px;border-radius:16px;
+    background:linear-gradient(135deg,#fef3c7 0%,#fde68a 100%);
     border:2.5px solid #d97706;color:#78350f;font-size:26px;font-weight:900;
-    cursor:pointer;font-family:inherit;direction:ltr;unicode-bidi:isolate;
+    cursor:pointer;font-family:inherit;box-shadow:0 4px 10px rgba(217,119,6,.14);
   }
-  .ord-card.picked{opacity:.38;border-style:dashed;cursor:default}
-  .ord-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:620px;margin:0 auto 14px;direction:ltr;unicode-bidi:isolate}
+  .ord-card:active:not(:disabled){transform:scale(.96)}
+  .ord-card.picked{opacity:.35;border-style:dashed;cursor:default;box-shadow:none}
+  .ord-slots{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:10px;
+    max-width:660px;margin:0 auto 14px;direction:rtl;
+  }
   .ord-slot{
-    min-width:118px;padding:10px 14px;border-radius:14px;
-    background:#f1f5f9;border:2.5px dashed #0284c7;color:#0c4a6e;
-    font-size:22px;font-weight:900;
+    position:relative;min-width:128px;padding:16px 14px 12px;border-radius:16px;
+    background:linear-gradient(180deg,#f8fafc 0%,#f1f5f9 100%);
+    border:2.5px dashed #7c3aed;color:#4c1d95;
+    font-size:24px;font-weight:900;box-shadow:0 3px 8px rgba(15,23,42,.05);
   }
-  .ord-slot.filled{background:#e0f2fe;border-style:solid}
+  .ord-slot-rank{
+    position:absolute;top:-10px;right:10px;
+    background:linear-gradient(135deg,#0f766e,#0369a1);color:#fff;
+    border:2px solid #fff;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:900;
+  }
+  .ord-slot.filled{color:#fff;border-style:solid;border-color:#0f172a;box-shadow:0 6px 14px rgba(15,23,42,.15)}
+  .ord-slot.s0{background:linear-gradient(135deg,#0284c7,#0369a1)}
+  .ord-slot.s1{background:linear-gradient(135deg,#7c3aed,#5b21b6)}
+  .ord-slot.s2{background:linear-gradient(135deg,#db2777,#be185d)}
+  .ord-slot.s3{background:linear-gradient(135deg,#059669,#047857)}
 
   /* === الجمع والطرح مع إعادة التجميع === */
   .calc-sheet{
@@ -976,7 +996,7 @@
     var optsEl=document.getElementById("fOpts"); opts.forEach(function(val){var b=document.createElement("button");b.type="button";b.className="forms-opt";b.textContent=val;b.onclick=function(){if(locked)return;if(val===mode.ans){locked=true;handleAnswer(true,b);}else handleAnswer(false,b);};optsEl.appendChild(b);});
   }
 
-  // ١٠) مقارنة الأعداد
+  // ١٠) مقارنة الأعداد (محفوظ كما هو)
   function renderCompareNumbers(box){
     var pairs=[
       [45820,45920,"<"],
@@ -999,7 +1019,7 @@
     });
   }
 
-  // ١١) ترتيب الأعداد
+  // ١١) ترتيب الأعداد (يمين ← يسار بألوان جذابة)
   function renderOrderNumbers(box){
     var sets=[
       {dir:"asc", label:"من الأصغر إلى الأكبر (تصاعدياً)", nums:[48210,19500,63400,27890]},
@@ -1014,11 +1034,11 @@
     function draw(){
       var slotsHtml=expected.map(function(_,i){
         var v=picked[i];
-        return "<div class='ord-slot"+(v!==undefined?" filled":"")+"'>"+(v!==undefined?ar(v):"؟")+"</div>";
+        return "<div class='ord-slot"+(v!==undefined?" filled s"+i:"")+"'><span class='ord-slot-rank'>"+ar(i+1)+"</span>"+(v!==undefined?ar(v):"؟")+"</div>";
       }).join("");
-      box.innerHTML="<div class='buddy'><span>📊</span><span>ترتيب الأعداد</span></div><div class='q-badge'>"+cur.label+"</div><div class='q-prompt'>اضغط على الأعداد بالترتيب المطلوب:</div><div class='ord-slots'>"+slotsHtml+"</div><div class='ord-pool' id='ordPool'></div><button type='button' class='btn' id='ordRst'>↺ إعادة الترتيب</button>";
+      box.innerHTML="<div class='buddy'><span>📊</span><span>ترتيب الأعداد</span></div><div><span class='ord-dir-banner'>"+(cur.dir==="asc"?"⬆️":"⬇️")+" "+cur.label+" • ابدأ من اليمين ⬅️</span></div><div class='q-prompt'>اضغط على الأعداد بالترتيب المطلوب بدءاً من الخانة رقم ١ في اليمين:</div><div class='ord-slots'>"+slotsHtml+"</div><div class='ord-pool' id='ordPool'></div><button type='button' class='btn' id='ordRst'>↺ إعادة الترتيب</button>";
       var pool=document.getElementById("ordPool");
-      cur.nums.forEach(function(num,idx){
+      cur.nums.forEach(function(num){
         var used=picked.indexOf(num)!==-1;
         var b=document.createElement("button"); b.type="button"; b.className="ord-card"+(used?" picked":""); b.disabled=used; b.textContent=ar(num);
         b.onclick=function(){
@@ -1038,7 +1058,7 @@
     draw();
   }
 
-  // ١٢) الطرح مع إعادة التجميع
+  // ١٢) الطرح مع إعادة التجميع (محفوظ كما هو)
   function renderSubBorrow(box){
     var cases=[
       [642,278],
@@ -1063,7 +1083,7 @@
     });
   }
 
-  // ١٣) الجمع مع إعادة التجميع
+  // ١٣) الجمع مع إعادة التجميع (محفوظ كما هو)
   function renderAddRegroup(box){
     var cases=[
       [487,265],
