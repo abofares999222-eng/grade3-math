@@ -751,15 +751,15 @@
     draw();
   }
 
-  // ٤) مختبر القسمة (بنك أسئلة عشوائي كبير حتى ٨٨ مسألة بدون ثبات ٦٤ ÷ ٨)
+  // ٤) مختبر القسمة (المقسوم عليه ١–١٠ وناتج القسمة ١–١٠)
   function renderDivLab(box){
-    var avatars=["👦","👧","👨","👩","🧑","🧒","👨‍🎓","👩‍🎓","🧑‍💻"];
-    var divisor=rand(2,9);
-    var share=rand(2,12);
+    var avatars=["👦","👧","👨","👩","🧑","🧒","👨‍🎓","👩‍🎓","🧑‍🏫","🧕"];
+    var divisor=rand(1,10);
+    var share=rand(1,10);
     var tries=0;
     while((divisor+"x"+share)===lastDivLabKey && tries<15){
-      divisor=rand(2,9);
-      share=rand(2,12);
+      divisor=rand(1,10);
+      share=rand(1,10);
       tries++;
     }
     lastDivLabKey = divisor+"x"+share;
