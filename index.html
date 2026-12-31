@@ -102,7 +102,7 @@
   }
   .lvl-btn{
     border:2px solid #0284c7;background:#fff;color:#0c4a6e;
-    border-radius:999px;padding:6px 14px;font-size:12px;font-weight:900;
+    border-radius:999px;padding:6px 13px;font-size:12px;font-weight:900;
     cursor:pointer;font-family:inherit;
   }
   .lvl-btn.active{
@@ -421,9 +421,10 @@
   .ord-dir-banner{
     display:inline-flex;align-items:center;gap:8px;
     background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;
-    border-radius:999px;padding:6px 16px;font-size:13px;font-weight:900;
+    border-radius:999px;padding:7px 18px;font-size:14px;font-weight:900;
     margin-bottom:8px;box-shadow:0 4px 10px rgba(124,58,237,.22);
   }
+  .ord-dir-banner.desc{background:linear-gradient(135deg,#ea580c,#dc2626)}
   .ord-pool{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:640px;margin:10px auto 14px}
   .ord-card{
     min-width:132px;padding:14px 18px;border-radius:16px;
@@ -662,8 +663,8 @@
   if(!state.doneToday) state.doneToday = {};
   if(typeof state.mulTable !== "number" || state.mulTable < 0 || state.mulTable > 10) state.mulTable = 2;
   if(typeof state.divTable !== "number" || state.divTable < 1 || state.divTable > 10) state.divTable = 6;
-  if([1,2,3].indexOf(state.cmpLevel) === -1) state.cmpLevel = 1;
-  if([1,2,3].indexOf(state.ordLevel) === -1) state.ordLevel = 1;
+  if([1,2,3,4].indexOf(state.cmpLevel) === -1) state.cmpLevel = 1;
+  if([1,2,3,4].indexOf(state.ordLevel) === -1) state.ordLevel = 1;
   if(!GAMES.some(function(g){return g.id === state.curGame;})) state.curGame = "mul";
 
   function saveState(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
@@ -1016,7 +1017,7 @@
     var optsEl=document.getElementById("fOpts"); opts.forEach(function(val){var b=document.createElement("button");b.type="button";b.className="forms-opt";b.textContent=val;b.onclick=function(){if(locked)return;if(val===mode.ans){locked=true;handleAnswer(true,b);}else handleAnswer(false,b);};optsEl.appendChild(b);});
   }
 
-  // ١٠) مقارنة الأعداد (٣ مستويات + بنك أسئلة موسّع + زر تحقق)
+  // ١٠) مقارنة الأعداد (٤ مستويات: ٣×٣، ٤×٤، ٥×٥، كوكتيل + زر تحقق)
   function renderCompareNumbers(box){
     var banks = {
       1:[
@@ -1028,8 +1029,12 @@
         [5089,5809,"<"],[2736,2736,"="],[8410,8140,">"],[1954,2054,"<"],[6670,6607,">"]
       ],
       3:[
-        [845,12450,"<"],[6420,46420,"<"],[95300,9850,">"],[725,27250,"<"],[54100,5410,"="],
-        [4980,34980,"<"],[88210,8821,"="], [312,13120,"<"],[76400,7640,"="],[619,56190,"<"]
+        [45820,45920,"<"],[73415,73415,"="],[91050,89950,">"],[32604,32640,"<"],[64210,64120,">"],
+        [50890,58090,"<"],[27365,27365,"="],[84100,81400,">"],[19540,20540,"<"],[66700,66070,">"]
+      ],
+      4:[
+        [845,12450,"<"],[6420,46420,"<"],[95300,9850,">"],[725,2725,"<"],[54100,5410,">"],
+        [4980,34980,"<"],[8821,8821,"="],[312,13120,"<"],[76400,7640,">"],[619,56190,"<"]
       ]
     };
     var lvl = state.cmpLevel || 1;
@@ -1039,14 +1044,16 @@
     var lvlLabels = {
       1:"المستوى ١: ٣ خانات مقابل ٣ خانات",
       2:"المستوى ٢: ٤ خانات مقابل ٤ خانات",
-      3:"المستوى ٣: ٣–٤ خانات مقابل ٥ خانات"
+      3:"المستوى ٣: ٥ خانات مقابل ٥ خانات",
+      4:"المستوى ٤ (كوكتيل): ٣ و ٤ و ٥ خانات"
     };
     box.innerHTML =
       "<div class='buddy'><span>⚖️</span><span>مقارنة الأعداد</span></div>" +
       "<div class='lvl-bar'>" +
-        "<button type='button' class='lvl-btn"+(lvl===1?" active":"")+"' data-clvl='1'>المستوى ١ (٣×٣)</button>" +
-        "<button type='button' class='lvl-btn"+(lvl===2?" active":"")+"' data-clvl='2'>المستوى ٢ (٤×٤)</button>" +
-        "<button type='button' class='lvl-btn"+(lvl===3?" active":"")+"' data-clvl='3'>المستوى ٣ (٣–٤×٥)</button>" +
+        "<button type='button' class='lvl-btn"+(lvl===1?" active":"")+"' data-clvl='1'>٣×٣</button>" +
+        "<button type='button' class='lvl-btn"+(lvl===2?" active":"")+"' data-clvl='2'>٤×٤</button>" +
+        "<button type='button' class='lvl-btn"+(lvl===3?" active":"")+"' data-clvl='3'>٥×٥</button>" +
+        "<button type='button' class='lvl-btn"+(lvl===4?" active":"")+"' data-clvl='4'>كوكتيل</button>" +
       "</div>" +
       "<div class='q-badge'>"+lvlLabels[lvl]+"</div>" +
       "<div class='q-prompt'>اختر الرمز المناسب ثم اضغط «تحقق»:</div>" +
@@ -1078,13 +1085,12 @@
     chkBtn.onclick=function(){
       if(locked||!pickedSym)return;
       var selBtn=Array.from(wrap.querySelectorAll(".cmp-btn")).find(function(x){return x.textContent===pickedSym;});
-      var realAns = (lvl===3 && ((a===54100&&b===5410)||(a===88210&&b===8821)||(a===76400&&b===7640))) ? ">" : ans;
-      if(pickedSym===realAns){locked=true;handleAnswer(true,selBtn);}
+      if(pickedSym===ans){locked=true;handleAnswer(true,selBtn);}
       else{handleAnswer(false,selBtn);}
     };
   }
 
-  // ١١) ترتيب الأعداد (٣ مستويات + بنك أسئلة موسّع + يمين ← يسار + زر تحقق)
+  // ١١) ترتيب الأعداد (٤ مستويات: ٣، ٤، ٥، كوكتيل + يمين ← يسار + تحديد واضح للاتجاه + زر تحقق)
   function renderOrderNumbers(box){
     var banks = {
       1:[
@@ -1104,6 +1110,14 @@
         {dir:"desc",nums:[7120,3095,9450,6108]}
       ],
       3:[
+        {dir:"asc", nums:[48210,19500,63400,27890]},
+        {dir:"desc",nums:[54320,81900,32410,67500]},
+        {dir:"asc", nums:[90120,45670,72300,12840]},
+        {dir:"desc",nums:[38400,95100,60250,49800]},
+        {dir:"asc", nums:[55010,22900,88400,31750]},
+        {dir:"desc",nums:[71200,30950,94500,61080]}
+      ],
+      4:[
         {dir:"asc", nums:[482,19500,6340,27890]},
         {dir:"desc",nums:[5430,81900,324,67500]},
         {dir:"asc", nums:[90120,456,7230,12840]},
@@ -1115,12 +1129,14 @@
     var lvl = state.ordLevel || 1;
     var list = banks[lvl] || banks[1];
     var cur = list[(state.qIdx - 1 + Math.floor(state.stars / 5)) % list.length];
+    var dirTxt = cur.dir === "asc" ? "من الأصغر إلى الأكبر (تصاعدياً)" : "من الأكبر إلى الأصغر (تنازلياً)";
     var expected = cur.nums.slice().sort(function(x,y){return cur.dir==="asc"?x-y:y-x;});
     var picked = [], locked = false;
     var lvlTitles = {
-      1:"المستوى ١: أعداد من ٣ خانات",
-      2:"المستوى ٢: أعداد من ٤ خانات",
-      3:"المستوى ٣: مزيج ٣ و ٤ و ٥ خانات"
+      1:"٣ خانات",
+      2:"٤ خانات",
+      3:"٥ خانات",
+      4:"كوكتيل (٣–٥ خانات)"
     };
     function draw(){
       var slotsHtml=expected.map(function(_,i){
@@ -1131,11 +1147,12 @@
       box.innerHTML=
         "<div class='buddy'><span>📊</span><span>ترتيب الأعداد</span></div>" +
         "<div class='lvl-bar'>" +
-          "<button type='button' class='lvl-btn"+(lvl===1?" active":"")+"' data-olvl='1'>المستوى ١ (٣ خانات)</button>" +
-          "<button type='button' class='lvl-btn"+(lvl===2?" active":"")+"' data-olvl='2'>المستوى ٢ (٤ خانات)</button>" +
-          "<button type='button' class='lvl-btn"+(lvl===3?" active":"")+"' data-olvl='3'>المستوى ٣ (٣–٥ خانات)</button>" +
+          "<button type='button' class='lvl-btn"+(lvl===1?" active":"")+"' data-olvl='1'>٣ خانات</button>" +
+          "<button type='button' class='lvl-btn"+(lvl===2?" active":"")+"' data-olvl='2'>٤ خانات</button>" +
+          "<button type='button' class='lvl-btn"+(lvl===3?" active":"")+"' data-olvl='3'>٥ خانات</button>" +
+          "<button type='button' class='lvl-btn"+(lvl===4?" active":"")+"' data-olvl='4'>كوكتيل</button>" +
         "</div>" +
-        "<div><span class='ord-dir-banner'>"+(cur.dir==="asc"?"⬆️":"⬇️")+" "+cur.label+" • "+lvlTitles[lvl]+" • ابدأ من اليمين ⬅️</span></div>" +
+        "<div><span class='ord-dir-banner"+(cur.dir==="desc"?" desc":"")+"'>"+(cur.dir==="asc"?"⬆️":"⬇️")+" "+dirTxt+" • "+lvlTitles[lvl]+" • من اليمين ⬅️</span></div>" +
         "<div class='q-prompt'>اضغط على الأعداد لملء الخانات ثم اضغط «تحقق»:</div>" +
         "<div class='ord-slots'>"+slotsHtml+"</div>" +
         "<div class='ord-pool' id='ordPool'></div>" +
