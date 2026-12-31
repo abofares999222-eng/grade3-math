@@ -337,10 +337,45 @@
   .opt{
     padding:14px;border-radius:14px;border:2.5px solid #cbd5e1;background:#fff;
     font-size:22px;font-weight:900;cursor:pointer;font-family:inherit;color:#0f172a;
-    direction:ltr;unicode-bidi:isolate;
+    direction:rtl;unicode-bidi:isolate;
   }
   .opt.good{background:#dcfce7!important;border-color:#16a34a!important;color:#166534}
   .opt.bad{background:#fee2e2!important;border-color:#dc2626!important;color:#991b1b}
+
+  /* === لعبة ٩: الصيغ العددية (إبراز احترافي بدون حظ) === */
+  .forms-hero{
+    background:linear-gradient(135deg,#0f172a 0%,#1e293b 65%,#0f766e 100%);
+    color:#fff;border:3px solid #f59e0b;border-radius:22px;
+    padding:18px 16px;max-width:620px;margin:6px auto 12px;
+    box-shadow:0 10px 24px rgba(15,23,42,.22);
+  }
+  .forms-tag{
+    display:inline-block;background:rgba(254,240,138,.18);color:#fef08a;
+    border:1.5px solid #fde047;border-radius:999px;padding:3px 12px;
+    font-size:12px;font-weight:900;margin-bottom:8px;
+  }
+  .forms-main{
+    font-size:34px;font-weight:900;line-height:1.45;
+    color:#fef08a;text-shadow:0 3px 12px rgba(0,0,0,.35);
+    direction:rtl;unicode-bidi:isolate;
+  }
+  .forms-pills{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px;
+  }
+  .forms-pill{
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);
+    color:#e2e8f0;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:800;
+  }
+  .forms-opts{display:grid;grid-template-columns:1fr;gap:10px;max-width:620px;margin:14px auto 0}
+  .forms-opt{
+    padding:14px 16px;border-radius:16px;border:2.5px solid #0284c7;
+    background:#fff;color:#0f172a;font-size:19px;font-weight:900;
+    cursor:pointer;font-family:inherit;text-align:center;
+    box-shadow:0 4px 10px rgba(2,132,199,.08);
+    direction:rtl;unicode-bidi:isolate;
+  }
+  .forms-opt.good{background:#dcfce7!important;border-color:#16a34a!important;color:#166534}
+  .forms-opt.bad{background:#fee2e2!important;border-color:#dc2626!important;color:#991b1b}
 
   .pv-frame{
     display:inline-flex;align-items:center;gap:6px;direction:ltr;unicode-bidi:isolate;
@@ -424,6 +459,7 @@
     .m-eq-full{font-size:13.5px}
     .cross-controls{grid-template-columns:1fr}
     .dlab-rooms{grid-template-columns:repeat(2,1fr)}
+    .forms-main{font-size:26px}
   }
 </style>
 </head>
@@ -433,7 +469,7 @@
     <div class="top-row">
       <div>
         <div class="title">تحدي الرياضيات — الصف الثالث الابتدائي</div>
-        <div class="sub">ضرب (العمودان) • مختبر التقاطعات • قسمة العمودان • مختبر القسمة • القسمة • قيمة منزلية • مختبر الألوف • تقريب</div>
+        <div class="sub">ضرب (العمودان) • مختبر التقاطعات • قسمة العمودان • مختبر القسمة • القسمة • قيمة منزلية • مختبر الألوف • تقريب • الصيغ العددية</div>
       </div>
       <div class="player-box">
         <span style="font-size:13px;font-weight:900">البطل:</span>
@@ -451,7 +487,7 @@
 
   <div class="card meter-box">
     <div class="meter-row">
-      <div class="meter-title">مقياس الإتقان اليومي: <span id="progTxt">٠ / ٨</span> ألعاب</div>
+      <div class="meter-title">مقياس الإتقان اليومي: <span id="progTxt">٠ / ٩</span> ألعاب</div>
       <div class="dots" id="dots"></div>
     </div>
   </div>
@@ -499,7 +535,8 @@
     {id:"div",   name:"القسمة"},
     {id:"pv5",   name:"القيمة المنزلية"},
     {id:"lab4",  name:"مختبر الألوف"},
-    {id:"round", name:"التقريب"}
+    {id:"round", name:"التقريب"},
+    {id:"forms", name:"الصيغ العددية"}
   ];
 
   var animTimers = [];
@@ -613,7 +650,7 @@
     var box=document.getElementById("game");
     box.innerHTML =
       "<div class='done-banner'><div style='font-size:44px'>🏆</div><div class='done-title'>أحسنت يا " + getPlayer() + "! أكملت «" + (found?found.name:"") + "»</div>" +
-      "<p style='font-weight:700;color:#334155'>" + (allDone ? "اكتملت ألعاب اليوم الثماني وحصلت على يوم مكتمل في مقياس الإتقان!" : "اختر اللعبة التالية للاستمرار في التحدي.") + "</p>" +
+      "<p style='font-weight:700;color:#334155'>" + (allDone ? "اكتملت ألعاب اليوم التسع وحصلت على يوم مكتمل في مقياس الإتقان!" : "اختر اللعبة التالية للاستمرار في التحدي.") + "</p>" +
       "<div style='display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px' id='dAct'></div></div>";
     var act=document.getElementById("dAct");
     var bNext=document.createElement("button"); bNext.type="button"; bNext.className="btn btn-main";
@@ -635,6 +672,7 @@
     else if(g==="pv5") renderPV5(box);
     else if(g==="lab4") renderLab4(box);
     else if(g==="round") renderRound(box);
+    else if(g==="forms") renderNumberForms(box);
   }
 
   // ١) جداول الضرب — العمودان (محفوظ كما هو)
@@ -755,21 +793,13 @@
     draw();
   }
 
-  // ٤) مختبر القسمة (محفوظ كما هو: المقسوم عليه ١–١٠ وناتج القسمة ١–١٠)
+  // ٤) مختبر القسمة (محفوظ كما هو)
   function renderDivLab(box){
     var avatars=["👦","👧","👨","👩","🧑","🧒","👨‍🎓","👩‍🎓","🧑‍🏫","🧕"];
-    var divisor=rand(1,10);
-    var share=rand(1,10);
-    var tries=0;
-    while((divisor+"x"+share)===lastDivLabKey && tries<15){
-      divisor=rand(1,10);
-      share=rand(1,10);
-      tries++;
-    }
-    lastDivLabKey = divisor+"x"+share;
-    var total=divisor*share;
-    var roomCoins=[];
-    for(var i=0;i<divisor;i++) roomCoins.push(0);
+    var divisor=rand(1,10), share=rand(1,10), tries=0;
+    while((divisor+"x"+share)===lastDivLabKey&&tries<15){divisor=rand(1,10);share=rand(1,10);tries++;}
+    lastDivLabKey=divisor+"x"+share;
+    var total=divisor*share, roomCoins=[]; for(var i=0;i<divisor;i++)roomCoins.push(0);
     var userAns=0, locked=false;
     function getRem(){return total-roomCoins.reduce(function(a,b){return a+b;},0);}
     function drawLab(){
@@ -804,7 +834,7 @@
     var optsEl=document.getElementById("dOpts"); options.forEach(function(val){var b=document.createElement("button");b.type="button";b.className="opt";b.textContent=ar(val);b.onclick=function(){if(locked)return;document.getElementById("dSlot").textContent=ar(val);if(val===quotient){locked=true;document.getElementById("dSlot").classList.add("good");handleAnswer(true,b);}else{document.getElementById("dSlot").classList.add("bad");handleAnswer(false,b);}};optsEl.appendChild(b);});
   }
 
-  // ٦) القيمة المنزلية (بدون فاصلة في الأرقام)
+  // ٦) القيمة المنزلية (محفوظ كما هو بدون فاصلة)
   function renderPV5(box){
     var digits=[rand(1,9),rand(0,9),rand(0,9),rand(0,9),rand(0,9)], names=["عشرات الألوف","آحاد الألوف","المئات","العشرات","الآحاد"], mults=[10000,1000,100,10,1];
     var pick=rand(0,4), dVal=digits[pick], ans=dVal*mults[pick], optSet=[ans];
@@ -816,7 +846,7 @@
     var optsEl=document.getElementById("pvOpts"); optSet.forEach(function(val){var b=document.createElement("button");b.type="button";b.className="opt";b.textContent=ar(val);b.onclick=function(){if(locked)return;if(val===ans){locked=true;handleAnswer(true,b);}else handleAnswer(false,b);};optsEl.appendChild(b);});
   }
 
-  // ٧) مختبر الألوف (مع إضافة عشرات الألوف وبدون فواصل)
+  // ٧) مختبر الألوف (محفوظ كما هو مع عشرات الألوف)
   function renderLab4(box){
     var targetTth=rand(1,4),targetTh=rand(0,5),targetH=rand(0,5),targetT=rand(0,5),targetO=rand(0,6);
     var target=targetTth*10000+targetTh*1000+targetH*100+targetT*10+targetO;
@@ -832,7 +862,7 @@
     document.getElementById("labChk").onclick=function(){handleAnswer((cTth*10000+cTh*1000+cH*100+cT*10+cO)===target,document.getElementById("labChk"));};
   }
 
-  // ٨) التقريب (بدون فاصلة في الأرقام)
+  // ٨) التقريب (محفوظ كما هو بدون فاصلة)
   function renderRound(box){
     var places=[{p:10,label:"أقرب عشرة (١٠)",min:12,max:98},{p:100,label:"أقرب مئة (١٠٠)",min:112,max:989},{p:1000,label:"أقرب ألف (١٠٠٠)",min:1120,max:8890}];
     var cfg=places[(state.qIdx-1)%3],n=rand(cfg.min,cfg.max),ans=Math.round(n/cfg.p)*cfg.p,down=Math.floor(n/cfg.p)*cfg.p,up=down+cfg.p,str=String(n),spotIdx=str.length-String(cfg.p).length,helperIdx=spotIdx+1;
@@ -842,6 +872,74 @@
     var helperDigit=Number(str[helperIdx]),locked=false;
     box.innerHTML="<div class='buddy'><span>🎯</span><span>التقريب إلى ١٠ و ١٠٠ و ١٠٠٠</span></div><div class='q-badge'>قرّب إلى "+cfg.label+"</div><div class='q-prompt'>انظر إلى الرقم الأزرق بجانب المنزلة المظلّلة ثم اختر التقريب الصحيح:</div><div class='pv-frame'>"+frameHtml+"</div><div><span class='hint-box'>الرقم المساعد هو ("+ar(helperDigit)+"): "+(helperDigit>=5?"كريم ← نقرّب للأعلى":"بخيل ← نُبقي المنزلة كما هي")+"</span></div><div class='opts' id='rOpts'></div>";
     var optsEl=document.getElementById("rOpts");opts.forEach(function(val){var b=document.createElement("button");b.type="button";b.className="opt";b.textContent=ar(val);b.onclick=function(){if(locked)return;if(val===ans){locked=true;handleAnswer(true,b);}else handleAnswer(false,b);};optsEl.appendChild(b);});
+  }
+
+  // ٩) اللعبة التاسعة: الصيغ العددية (قياسية، لفظية، تحليلية — حتمية بدون حظ)
+  function renderNumberForms(box){
+    var bank = [
+      {std:45218, word:"خمسة وأربعون ألفاً ومئتان وثمانية عشر", exp:"٨ + ١٠ + ٢٠٠ + ٥٠٠٠ + ٤٠٠٠٠"},
+      {std:60305, word:"ستون ألفاً وثلاثمئة وخمسة", exp:"٥ + ٣٠٠ + ٦٠٠٠٠"},
+      {std:28490, word:"ثمانية وعشرون ألفاً وأربعمئة وتسعون", exp:"٩٠ + ٤٠٠ + ٨٠٠٠ + ٢٠٠٠٠"},
+      {std:71042, word:"واحد وسبعون ألفاً واثنان وأربعون", exp:"٢ + ٤٠ + ١٠٠٠ + ٧٠٠٠٠"},
+      {std:93500, word:"ثلاثة وتسعون ألفاً وخمسمئة", exp:"٥٠٠ + ٣٠٠٠ + ٩٠٠٠٠"},
+      {std:14607, word:"أربعة عشر ألفاً وستمئة وسبعة", exp:"٧ + ٦٠٠ + ٤٠٠٠ + ١٠٠٠٠"},
+      {std:52831, word:"اثنان وخمسون ألفاً وثمانمئة وواحد وثلاثون", exp:"١ + ٣٠ + ٨٠٠ + ٢٠٠٠ + ٥٠٠٠٠"},
+      {std:80914, word:"ثمانون ألفاً وتسعمئة وأربعة عشر", exp:"٤ + ١٠ + ٩٠٠ + ٨٠٠٠٠"},
+      {std:36120, word:"ستة وثلاثون ألفاً ومئة وعشرون", exp:"٢٠ + ١٠٠ + ٦٠٠٠ + ٣٠٠٠٠"},
+      {std:67009, word:"سبعة وستون ألفاً وتسعة", exp:"٩ + ٧٠٠٠ + ٦٠٠٠٠"},
+      {std:49253, word:"تسعة وأربعون ألفاً ومئتان وثلاثة وخمسون", exp:"٣ + ٥٠ + ٢٠٠ + ٩٠٠٠ + ٤٠٠٠٠"},
+      {std:20760, word:"عشرون ألفاً وسبعمئة وستون", exp:"٦٠ + ٧٠٠ + ٢٠٠٠٠"},
+      {std:84302, word:"أربعة وثمانون ألفاً وثلاثمئة واثنان", exp:"٢ + ٣٠٠ + ٤٠٠٠ + ٨٠٠٠٠"},
+      {std:55419, word:"خمسة وخمسون ألفاً وأربعمئة وتسعة عشر", exp:"٩ + ١٠ + ٤٠٠ + ٥٠٠٠ + ٥٠٠٠٠"},
+      {std:19800, word:"تسعة عشر ألفاً وثمانمئة", exp:"٨٠٠ + ٩٠٠٠ + ١٠٠٠٠"}
+    ];
+    var cycle = Math.floor(state.stars / 5) % 3;
+    var item = bank[(state.qIdx - 1) % bank.length];
+    var modes = [
+      {ask:"اختر الصيغة اللفظية للعدد القياسي:", show:ar(item.std), tag:"صيغة قياسية → صيغة لفظية", ans:item.word, field:"word"},
+      {ask:"اختر الصيغة التحليلية للعدد القياسي:", show:ar(item.std), tag:"صيغة قياسية → صيغة تحليلية", ans:item.exp, field:"exp"},
+      {ask:"اختر الصيغة القياسية المطابقة للصيغة اللفظية:", show:item.word, tag:"صيغة لفظية → صيغة قياسية", ans:ar(item.std), field:"std"}
+    ];
+    var mode = modes[(state.qIdx + cycle - 1) % modes.length];
+
+    var distractors = [];
+    for(var i=0;i<bank.length && distractors.length<3;i++){
+      if(bank[i].std === item.std) continue;
+      var val = mode.field === "std" ? ar(bank[i].std) : bank[i][mode.field];
+      if(distractors.indexOf(val) === -1) distractors.push(val);
+    }
+    var opts = [mode.ans].concat(distractors);
+    var rot = (state.qIdx + item.std) % opts.length;
+    opts = opts.slice(rot).concat(opts.slice(0, rot));
+
+    var locked = false;
+    box.innerHTML =
+      "<div class='buddy'><span>📝</span><span>الصيغ العددية (قياسية • لفظية • تحليلية)</span></div>" +
+      "<div class='q-badge'>"+mode.tag+"</div>" +
+      "<div class='q-prompt'>"+mode.ask+"</div>" +
+      "<div class='forms-hero'>" +
+        "<div class='forms-tag'>بطاقة السؤال — سؤال "+ar(state.qIdx)+" من "+ar(TOTAL_Q)+"</div>" +
+        "<div class='forms-main'>"+mode.show+"</div>" +
+        "<div class='forms-pills'>" +
+          "<span class='forms-pill'>القياسية: "+ar(item.std)+"</span>" +
+          "<span class='forms-pill'>المنازل: ٥ منازل</span>" +
+        "</div>" +
+      "</div>" +
+      "<div class='forms-opts' id='fOpts'></div>";
+
+    var optsEl = document.getElementById("fOpts");
+    opts.forEach(function(val){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "forms-opt";
+      b.textContent = val;
+      b.onclick = function(){
+        if(locked) return;
+        if(val === mode.ans){ locked = true; handleAnswer(true, b); }
+        else handleAnswer(false, b);
+      };
+      optsEl.appendChild(b);
+    });
   }
 
   document.getElementById("playerNameInp").addEventListener("change",function(e){state.playerName=e.target.value.trim()||"البطل";saveState();renderGame();});
