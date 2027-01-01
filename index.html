@@ -266,47 +266,53 @@
   .ord-slot.s3{background:linear-gradient(135deg,#059669,#047857)}
   .ord-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 
-  /* === الجمع والطرح مع إعادة التجميع اليدوية + سلم استلاف طبقي === */
+  /* === الجمع والطرح مع إعادة التجميع اليدوية + شرطة مائلة حمراء === */
   .calc-sheet{
     display:inline-flex;flex-direction:column;gap:6px;
     background:#fff;border:3px solid #0f172a;border-radius:20px;
-    padding:18px 26px 18px;margin:8px auto 12px;min-width:320px;
+    padding:16px 26px 18px;margin:8px auto 12px;min-width:320px;
     box-shadow:0 8px 18px rgba(15,23,42,.1);
     direction:ltr;unicode-bidi:isolate;
   }
-  .carry-row{display:flex;justify-content:flex-end;gap:14px;margin-bottom:4px}
+  .carry-row{display:flex;justify-content:flex-end;gap:14px;margin-bottom:6px}
   .carry-btn{
-    min-width:62px;height:34px;border-radius:10px;
+    min-width:62px;height:32px;border-radius:10px;
     border:2px dashed #d97706;background:#fef3c7;color:#92400e;
-    font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;
+    font-size:12px;font-weight:900;cursor:pointer;font-family:inherit;
   }
   .carry-btn.active{border:2.5px solid #0f172a;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff}
   .carry-btn.empty{border-color:transparent;background:transparent;cursor:default}
   .calc-row{display:flex;justify-content:flex-end;align-items:center;gap:14px;font-size:34px;font-weight:900;color:#0f172a}
   .calc-cell{
-    position:relative;min-width:62px;height:62px;
-    display:inline-flex;align-items:center;justify-content:center;text-align:center;
+    position:relative;min-width:62px;height:64px;
+    display:inline-flex;align-items:flex-end;justify-content:center;text-align:center;
+    padding-bottom:4px;
   }
-  .orig-strike{position:relative;display:inline-flex;align-items:center;justify-content:center;color:#94a3b8}
-  .orig-strike::after{
-    content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    color:#dc2626;font-size:34px;font-weight:900;opacity:.88;
+  .slash-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;color:#64748b}
+  .slash-wrap::after{
+    content:"";position:absolute;width:112%;height:3.5px;
+    background:#dc2626;border-radius:999px;
+    transform:rotate(-34deg);
   }
-  .mid-strike{
-    position:absolute;top:-22px;right:4px;
+  .top-val-stack{
+    position:absolute;top:-22px;left:50%;transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:1px;
+  }
+  .mid-slash-val{
+    position:relative;display:inline-flex;align-items:center;justify-content:center;
     background:#fef3c7;color:#92400e;border:1.5px solid #d97706;
-    border-radius:999px;padding:0 6px;font-size:13px;font-weight:900;line-height:1.2;
+    border-radius:999px;padding:0 6px;font-size:12px;font-weight:900;line-height:1.2;
   }
-  .mid-strike.struck::after{
-    content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    color:#dc2626;font-size:16px;font-weight:900;
+  .mid-slash-val.struck{color:#94a3b8}
+  .mid-slash-val.struck::after{
+    content:"";position:absolute;width:115%;height:2.5px;
+    background:#dc2626;border-radius:999px;transform:rotate(-34deg);
   }
-  .new-top-badge{
-    position:absolute;top:-38px;right:4px;
+  .final-top-val{
     background:linear-gradient(135deg,#7c3aed,#0f766e);color:#fff;
-    border:2px solid #fff;border-radius:999px;
-    padding:0 7px;font-size:14px;font-weight:900;line-height:1.25;
-    box-shadow:0 2px 6px rgba(15,23,42,.25);
+    border:1.5px solid #fff;border-radius:999px;
+    padding:0 7px;font-size:13px;font-weight:900;line-height:1.25;
+    box-shadow:0 2px 5px rgba(15,23,42,.22);
   }
   .calc-op-right{color:#0f766e;margin-left:auto;font-weight:900;min-width:34px;text-align:center}
   .calc-line{height:3px;background:#0f172a;border-radius:2px;margin:2px 0}
@@ -859,7 +865,7 @@
     draw();
   }
 
-  // ١٢) الطرح مع إعادة التجميع (سلم استلاف طبقي: ✕ على الأصل، ✕ على ١٠، ورقم جديد أعلى منها)
+  // ١٢) الطرح مع إعادة التجميع (شرطة مائلة حمراء على الرقم نفسه + الرقم الجديد فوقه مباشرة)
   function renderSubBorrow(box){
     var cases=[
       {a:642,b:278},
@@ -876,22 +882,24 @@
     function draw(){
       var hDisp = stepH ? (aD[0]-1) : aD[0];
       var hCell = stepH
-        ? "<span class='calc-cell'><span class='new-top-badge'>"+ar(hDisp)+"</span><span class='orig-strike'>"+ar(aD[0])+"</span></span>"
+        ? "<span class='calc-cell'><span class='top-val-stack'><span class='final-top-val'>"+ar(hDisp)+"</span></span><span class='slash-wrap'>"+ar(aD[0])+"</span></span>"
         : "<span class='calc-cell'>"+ar(aD[0])+"</span>";
 
       var tCell = "<span class='calc-cell'>";
       if(stepH){
         var midTen = aD[1] + 10;
         if(stepT){
-          tCell += "<span class='new-top-badge'>"+ar(tVal)+"</span><span class='mid-strike struck'>"+ar(midTen)+"</span>";
+          tCell += "<span class='top-val-stack'><span class='final-top-val'>"+ar(tVal)+"</span><span class='mid-slash-val struck'>"+ar(midTen)+"</span></span><span class='slash-wrap'>"+ar(aD[1])+"</span>";
         } else {
-          tCell += "<span class='mid-strike'>"+ar(midTen)+"</span>";
+          tCell += "<span class='top-val-stack'><span class='mid-slash-val'>"+ar(midTen)+"</span></span><span class='slash-wrap'>"+ar(aD[1])+"</span>";
         }
+      } else {
+        tCell += ar(aD[1]);
       }
-      tCell += (stepH ? ("<span class='orig-strike'>"+ar(aD[1])+"</span>") : ar(aD[1])) + "</span>";
+      tCell += "</span>";
 
       var oCell = stepT
-        ? "<span class='calc-cell'><span class='new-top-badge'>"+ar(oVal)+"</span><span class='orig-strike'>"+ar(aD[2])+"</span></span>"
+        ? "<span class='calc-cell'><span class='top-val-stack'><span class='final-top-val'>"+ar(oVal)+"</span></span><span class='slash-wrap'>"+ar(aD[2])+"</span></span>"
         : "<span class='calc-cell'>"+ar(aD[2])+"</span>";
 
       var marksHtml =
