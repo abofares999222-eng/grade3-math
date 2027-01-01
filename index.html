@@ -845,7 +845,7 @@
     draw();
   }
 
-  // مولد عشوائي للطرح (٤ مستويات: ١ بلا استلاف كوكتيل، ٢ خانتان، ٣ صفر، ٤ ثلاث خانات)
+  // مولد عشوائي للطرح
   function genSubQuestion(lvl){
     if(lvl === 1){
       if(rand(0,1) === 0){
@@ -1020,7 +1020,7 @@
     draw();
   }
 
-  // مولد عشوائي للجمع (٣ مستويات: ١ بلا حمل، ٢ خانتان مع حمل، ٣ ثلاث خانات مع حمل)
+  // مولد عشوائي للجمع
   function genAddQuestion(lvl){
     if(lvl === 1){
       if(rand(0,1) === 0){
@@ -1041,7 +1041,7 @@
     return {a:hA*100+tA*10+oA, b:hB*100+tB*10+oB, needCarry:[cT,cO,false], twoOnly:false};
   }
 
-  // ١٣) الجمع مع إعادة التجميع
+  // ١٣) الجمع مع إعادة التجميع (إخفاء خانة النقل في مستوى بلا حمل)
   function renderAddRegroup(box){
     var lvl = state.addLevel || 2;
     var cur = genAddQuestion(lvl);
@@ -1057,17 +1057,20 @@
     };
 
     function draw(){
-      var marksHtml = "<div class='carry-row'>";
-      if(cur.twoOnly){
-        marksHtml += "<span class='carry-btn empty'></span>";
-        marksHtml += "<button type='button' class='carry-btn"+(carryMarks[1]?" active":"")+"' data-cm='1'>"+(carryMarks[1]?"١":"نقل")+"</button>";
-        marksHtml += "<span class='carry-btn empty'></span>";
-      } else {
-        marksHtml += "<button type='button' class='carry-btn"+(carryMarks[0]?" active":"")+"' data-cm='0'>"+(carryMarks[0]?"١":"نقل")+"</button>";
-        marksHtml += "<button type='button' class='carry-btn"+(carryMarks[1]?" active":"")+"' data-cm='1'>"+(carryMarks[1]?"١":"نقل")+"</button>";
-        marksHtml += "<span class='carry-btn empty'></span>";
+      var marksHtml = "";
+      if(lvl !== 1){
+        marksHtml = "<div class='carry-row'>";
+        if(cur.twoOnly){
+          marksHtml += "<span class='carry-btn empty'></span>";
+          marksHtml += "<button type='button' class='carry-btn"+(carryMarks[1]?" active":"")+"' data-cm='1'>"+(carryMarks[1]?"١":"نقل")+"</button>";
+          marksHtml += "<span class='carry-btn empty'></span>";
+        } else {
+          marksHtml += "<button type='button' class='carry-btn"+(carryMarks[0]?" active":"")+"' data-cm='0'>"+(carryMarks[0]?"١":"نقل")+"</button>";
+          marksHtml += "<button type='button' class='carry-btn"+(carryMarks[1]?" active":"")+"' data-cm='1'>"+(carryMarks[1]?"١":"نقل")+"</button>";
+          marksHtml += "<span class='carry-btn empty'></span>";
+        }
+        marksHtml += "<span class='calc-op-right' style='visibility:hidden'>+</span></div>";
       }
-      marksHtml += "<span class='calc-op-right' style='visibility:hidden'>+</span></div>";
 
       var aH = cur.twoOnly ? "<span class='calc-cell' style='visibility:hidden'>٠</span>" : "<span class='calc-cell'>"+ar(aD[0])+"</span>";
       var bH = cur.twoOnly ? "<span class='calc-cell' style='visibility:hidden'>٠</span>" : "<span class='calc-cell'>"+ar(bD[0])+"</span>";
@@ -1102,10 +1105,12 @@
       document.getElementById("am1").onclick=function(){step(-1);}; document.getElementById("am10").onclick=function(){step(-10);}; document.getElementById("am100").onclick=function(){step(-100);};
       document.getElementById("addChk").onclick=function(){
         if(locked)return;
-        var marksOk = cur.twoOnly
-          ? (carryMarks[1] === cur.needCarry[1])
-          : (carryMarks[0] === cur.needCarry[0] && carryMarks[1] === cur.needCarry[1]);
-        if(!marksOk){soundBad();setMsg("تأكد من وضع «١» في خانة النقل فوق المنزلة التي تجاوز مجموعها ٩!","no");return;}
+        if(lvl !== 1){
+          var marksOk = cur.twoOnly
+            ? (carryMarks[1] === cur.needCarry[1])
+            : (carryMarks[0] === cur.needCarry[0] && carryMarks[1] === cur.needCarry[1]);
+          if(!marksOk){soundBad();setMsg("تأكد من وضع «١» في خانة النقل فوق المنزلة التي تجاوز مجموعها ٩!","no");return;}
+        }
         var slot=document.getElementById("addCntVal");
         if(userAns===ans){locked=true;slot.classList.add("good");handleAnswer(true,null);}
         else{slot.classList.add("bad");handleAnswer(false,null);}
