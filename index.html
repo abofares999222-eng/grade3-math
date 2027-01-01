@@ -283,8 +283,8 @@
   .calc-op-right{color:#0f766e;margin-left:auto;font-weight:900;min-width:34px;text-align:center}
   .calc-line{height:3px;background:#0f172a;border-radius:2px;margin:2px 0}
   .calc-ans{display:flex;justify-content:flex-end;align-items:center;gap:16px;font-size:36px;font-weight:900;color:#0369a1}
-  .carry-row{display:flex;justify-content:flex-end;gap:14px;margin-bottom:4px}
-  .carry-btn{min-width:62px;height:32px;border-radius:10px;border:2px dashed #d97706;background:#fef3c7;color:#92400e;font-size:12px;font-weight:900;cursor:pointer;font-family:inherit}
+  .carry-row{display:flex;justify-content:flex-end;align-items:center;gap:16px;margin-bottom:4px}
+  .carry-btn{min-width:64px;height:34px;border-radius:10px;border:2px dashed #d97706;background:#fef3c7;color:#92400e;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center}
   .carry-btn.active{border:2.5px solid #0f172a;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff}
   .carry-btn.empty{border-color:transparent;background:transparent;cursor:default}
 
@@ -1004,7 +1004,7 @@
     draw();
   }
 
-  // ١٣) الجمع مع إعادة التجميع
+  // ١٣) الجمع مع إعادة التجميع (محاذاة دقيقة لمربعات النقل فوق المئات والعشرات)
   function renderAddRegroup(box){
     var cases=[
       {a:487,b:265,needCarry:[true,true,false]},
@@ -1020,7 +1020,7 @@
       var marksHtml="<div class='carry-row'>"+carryMarks.map(function(m,idx){
         if(idx===2) return "<span class='carry-btn empty'></span>";
         return "<button type='button' class='carry-btn"+(m?" active":"")+"' data-cm='"+idx+"'>"+(m?"١":"نقل")+"</button>";
-      }).join("")+"</div>";
+      }).join("")+"<span class='calc-op-right' style='visibility:hidden'>+</span></div>";
       box.innerHTML="<div class='buddy'><span>➕</span><span>الجمع مع إعادة التجميع</span></div><div class='q-badge'>إذا كان مجموع المنزلة أكبر من ٩ ضع «١» في خانة النقل فوقها</div><div class='q-prompt'>أوجد ناتج الجمع:</div><div class='calc-sheet'>"+marksHtml+"<div class='calc-row'><span class='calc-cell'>"+ar(aD[0])+"</span><span class='calc-cell'>"+ar(aD[1])+"</span><span class='calc-cell'>"+ar(aD[2])+"</span><span class='calc-op-right' style='visibility:hidden'>+</span></div><div class='calc-row'><span class='calc-cell'>"+ar(bD[0])+"</span><span class='calc-cell'>"+ar(bD[1])+"</span><span class='calc-cell'>"+ar(bD[2])+"</span><span class='calc-op-right'>+</span></div><div class='calc-line'></div><div class='calc-ans' id='addVal'>"+renderAnsCells(userAns)+"<span class='calc-op-right' style='visibility:hidden'>+</span></div></div><div class='counter-wrap'><div class='counter-lbl'>العداد: اكتب ناتج الجمع ثم اضغط «تحقق»:</div><div class='counter-ctrl'><button class='cnt-btn plus-tens' id='ap100' type='button'>+١٠٠</button><button class='cnt-btn plus-tens' id='ap10' type='button'>+١٠</button><button class='cnt-btn plus-ones' id='ap1' type='button'>+١</button><span class='cnt-val' id='addCntVal'>"+ar(userAns)+"</span><button class='cnt-btn minus-ones' id='am1' type='button'>−١</button><button class='cnt-btn minus-tens' id='am10' type='button'>−١٠</button><button class='cnt-btn minus-tens' id='am100' type='button'>−١٠٠</button><button class='cnt-check' id='addChk' type='button'>✓ تحقق</button></div></div>";
       box.querySelectorAll("[data-cm]").forEach(function(btn){btn.onclick=function(){if(locked)return;var i=Number(btn.getAttribute("data-cm"));carryMarks[i]=!carryMarks[i];soundClick();draw();};});
       function step(d){if(!locked){userAns=Math.max(0,Math.min(1999,userAns+d));document.getElementById("addCntVal").classList.remove("bad");draw();}}
