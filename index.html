@@ -266,60 +266,54 @@
   .ord-slot.s3{background:linear-gradient(135deg,#059669,#047857)}
   .ord-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 
-  /* === الجمع والطرح مع إعادة التجميع اليدوية + شرطة مائلة حمراء === */
+  /* === الجمع والطرح مع إعادة التجميع اليدوية (ضغط مباشر على الأرقام) === */
   .calc-sheet{
-    display:inline-flex;flex-direction:column;gap:6px;
-    background:#fff;border:3px solid #0f172a;border-radius:20px;
-    padding:16px 26px 18px;margin:8px auto 12px;min-width:320px;
-    box-shadow:0 8px 18px rgba(15,23,42,.1);
+    display:inline-flex;flex-direction:column;gap:8px;
+    background:#fff;border:3px solid #0f172a;border-radius:22px;
+    padding:34px 28px 20px;margin:10px auto 12px;min-width:320px;
+    box-shadow:0 10px 24px rgba(15,23,42,.12);
     direction:ltr;unicode-bidi:isolate;
   }
-  .carry-row{display:flex;justify-content:flex-end;gap:14px;margin-bottom:6px}
-  .carry-btn{
-    min-width:62px;height:32px;border-radius:10px;
-    border:2px dashed #d97706;background:#fef3c7;color:#92400e;
-    font-size:12px;font-weight:900;cursor:pointer;font-family:inherit;
-  }
-  .carry-btn.active{border:2.5px solid #0f172a;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff}
-  .carry-btn.empty{border-color:transparent;background:transparent;cursor:default}
-  .calc-row{display:flex;justify-content:flex-end;align-items:center;gap:14px;font-size:34px;font-weight:900;color:#0f172a}
+  .calc-row{display:flex;justify-content:flex-end;align-items:center;gap:16px;font-size:36px;font-weight:900;color:#0f172a}
   .calc-cell{
-    position:relative;min-width:62px;height:64px;
+    position:relative;min-width:64px;height:66px;
     display:inline-flex;align-items:flex-end;justify-content:center;text-align:center;
-    padding-bottom:4px;
+    padding-bottom:4px;border-radius:12px;
   }
+  .calc-cell.tap-ready{cursor:pointer;background:rgba(2,132,199,.07);outline:2px dashed #0284c7}
+  .calc-cell.tap-ready:active{transform:scale(.95)}
   .slash-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;color:#64748b}
   .slash-wrap::after{
-    content:"";position:absolute;width:112%;height:3.5px;
-    background:#dc2626;border-radius:999px;
-    transform:rotate(-34deg);
+    content:"";position:absolute;width:115%;height:3.8px;
+    background:#dc2626;border-radius:999px;transform:rotate(-34deg);
   }
   .top-val-stack{
-    position:absolute;top:-22px;left:50%;transform:translateX(-50%);
-    display:flex;flex-direction:column;align-items:center;gap:1px;
+    position:absolute;top:-28px;left:50%;transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:2px;
   }
   .mid-slash-val{
     position:relative;display:inline-flex;align-items:center;justify-content:center;
     background:#fef3c7;color:#92400e;border:1.5px solid #d97706;
-    border-radius:999px;padding:0 6px;font-size:12px;font-weight:900;line-height:1.2;
+    border-radius:999px;padding:0 7px;font-size:13px;font-weight:900;line-height:1.25;
   }
-  .mid-slash-val.struck{color:#94a3b8}
+  .mid-slash-val.struck{color:#94a3b8;cursor:pointer}
   .mid-slash-val.struck::after{
-    content:"";position:absolute;width:115%;height:2.5px;
+    content:"";position:absolute;width:118%;height:2.6px;
     background:#dc2626;border-radius:999px;transform:rotate(-34deg);
   }
   .final-top-val{
     background:linear-gradient(135deg,#7c3aed,#0f766e);color:#fff;
     border:1.5px solid #fff;border-radius:999px;
-    padding:0 7px;font-size:13px;font-weight:900;line-height:1.25;
-    box-shadow:0 2px 5px rgba(15,23,42,.22);
+    padding:0 8px;font-size:14px;font-weight:900;line-height:1.3;
+    box-shadow:0 3px 8px rgba(15,23,42,.24);
   }
   .calc-op-right{color:#0f766e;margin-left:auto;font-weight:900;min-width:34px;text-align:center}
   .calc-line{height:3px;background:#0f172a;border-radius:2px;margin:2px 0}
-  .calc-ans{display:flex;justify-content:flex-end;align-items:center;gap:14px;font-size:34px;font-weight:900;color:#0369a1}
-  .borrow-step-box{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;background:#fffbeb;border:2px solid #f59e0b;border-radius:14px;padding:8px 14px;margin:4px auto 10px;font-size:13px;font-weight:900;color:#78350f}
-  .b-chip-btn{border:2px solid #d97706;background:#fff;color:#92400e;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:900;cursor:pointer;font-family:inherit}
-  .b-chip-btn.done{background:#16a34a;border-color:#15803d;color:#fff}
+  .calc-ans{display:flex;justify-content:flex-end;align-items:center;gap:16px;font-size:36px;font-weight:900;color:#0369a1}
+  .carry-row{display:flex;justify-content:flex-end;gap:14px;margin-bottom:4px}
+  .carry-btn{min-width:62px;height:32px;border-radius:10px;border:2px dashed #d97706;background:#fef3c7;color:#92400e;font-size:12px;font-weight:900;cursor:pointer;font-family:inherit}
+  .carry-btn.active{border:2.5px solid #0f172a;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff}
+  .carry-btn.empty{border-color:transparent;background:transparent;cursor:default}
 
   .pv-frame{display:inline-flex;align-items:center;gap:6px;direction:ltr;unicode-bidi:isolate;background:#fff;border:3px solid #0f172a;border-radius:18px;padding:16px 16px 12px;margin:10px auto 12px;box-shadow:0 6px 0 rgba(15,23,42,.12)}
   .pv-d{position:relative;display:inline-flex;flex-direction:column;align-items:center;min-width:48px;padding:6px 8px;border-radius:12px;font-size:32px;font-weight:900;border:2px dashed #cbd5e1;background:#f8fafc;color:#475569}
@@ -865,7 +859,7 @@
     draw();
   }
 
-  // ١٢) الطرح مع إعادة التجميع (شرطة مائلة حمراء على الرقم نفسه + الرقم الجديد فوقه مباشرة)
+  // ١٢) الطرح مع إعادة التجميع (ضغط مباشر على المئات ثم العشرات بدون أزرار «سلف/تم»)
   function renderSubBorrow(box){
     var cases=[
       {a:642,b:278},
@@ -881,11 +875,14 @@
 
     function draw(){
       var hDisp = stepH ? (aD[0]-1) : aD[0];
-      var hCell = stepH
-        ? "<span class='calc-cell'><span class='top-val-stack'><span class='final-top-val'>"+ar(hDisp)+"</span></span><span class='slash-wrap'>"+ar(aD[0])+"</span></span>"
-        : "<span class='calc-cell'>"+ar(aD[0])+"</span>";
+      var hCell =
+        "<span class='calc-cell"+(!stepH&&!locked?" tap-ready":"")+"' id='tapH' title='اضغط للاستلاف من المئات'>" +
+          (stepH
+            ? ("<span class='top-val-stack'><span class='final-top-val'>"+ar(hDisp)+"</span></span><span class='slash-wrap'>"+ar(aD[0])+"</span>")
+            : ar(aD[0])) +
+        "</span>";
 
-      var tCell = "<span class='calc-cell'>";
+      var tCell = "<span class='calc-cell"+(stepH&&!stepT&&!locked?" tap-ready":"")+"' id='tapT' title='اضغط للاستلاف من العشرات'>";
       if(stepH){
         var midTen = aD[1] + 10;
         if(stepT){
@@ -898,25 +895,17 @@
       }
       tCell += "</span>";
 
-      var oCell = stepT
-        ? "<span class='calc-cell'><span class='top-val-stack'><span class='final-top-val'>"+ar(oVal)+"</span></span><span class='slash-wrap'>"+ar(aD[2])+"</span></span>"
-        : "<span class='calc-cell'>"+ar(aD[2])+"</span>";
-
-      var marksHtml =
-        "<div class='carry-row'>" +
-          "<button type='button' class='carry-btn"+(stepH?" active":"")+"' id='bStepH'>"+(stepH?"تم ✓":"سلف مئات")+"</button>" +
-          "<button type='button' class='carry-btn"+(stepT?" active":"")+"' id='bStepT'>"+(stepT?"تم ✓":"سلف عشرات")+"</button>" +
-          "<span class='carry-btn empty'></span>" +
-        "</div>";
+      var oCell =
+        "<span class='calc-cell'>" +
+          (stepT
+            ? ("<span class='top-val-stack'><span class='final-top-val'>"+ar(oVal)+"</span></span><span class='slash-wrap'>"+ar(aD[2])+"</span>")
+            : ar(aD[2])) +
+        "</span>";
 
       box.innerHTML =
-        "<div class='buddy'><span>➖</span><span>الطرح بإعادة التجميع المتسلسلة</span></div>" +
-        "<div class='borrow-step-box'>" +
-          "<button type='button' class='b-chip-btn"+(stepH?" done":"")+"' id='chipH'>١. استلف من المئات ← العشرات</button>" +
-          "<button type='button' class='b-chip-btn"+(stepT?" done":"")+"' id='chipT'>٢. استلف من العشرات ← الآحاد</button>" +
-        "</div>" +
+        "<div class='buddy'><span>➖</span><span>الطرح بإعادة التجميع</span></div>" +
+        "<div class='q-badge'>اضغط على المئات ثم على العشرات للاستلاف، ثم اكتب الناتج بالعداد</div>" +
         "<div class='calc-sheet'>" +
-          marksHtml +
           "<div class='calc-row'>"+hCell+tCell+oCell+"<span class='calc-op-right' style='visibility:hidden'>−</span></div>" +
           "<div class='calc-row'><span class='calc-cell'>"+ar(bD[0])+"</span><span class='calc-cell'>"+ar(bD[1])+"</span><span class='calc-cell'>"+ar(bD[2])+"</span><span class='calc-op-right'>−</span></div>" +
           "<div class='calc-line'></div>" +
@@ -924,18 +913,21 @@
         "</div>" +
         "<div class='counter-wrap'><div class='counter-lbl'>العداد: اكتب ناتج الطرح ثم اضغط «تحقق»:</div><div class='counter-ctrl'><button class='cnt-btn plus-tens' id='sp100' type='button'>+١٠٠</button><button class='cnt-btn plus-tens' id='sp10' type='button'>+١٠</button><button class='cnt-btn plus-ones' id='sp1' type='button'>+١</button><span class='cnt-val' id='subCntVal'>"+ar(userAns)+"</span><button class='cnt-btn minus-ones' id='sm1' type='button'>−١</button><button class='cnt-btn minus-tens' id='sm10' type='button'>−١٠</button><button class='cnt-btn minus-tens' id='sm100' type='button'>−١٠٠</button><button class='cnt-check' id='subChk' type='button'>✓ تحقق</button></div></div>";
 
-      function doBorrowH(){ if(locked||stepH)return; stepH=true; tVal=aD[1]+10; soundClick(); draw(); }
-      function doBorrowT(){ if(locked||!stepH||stepT)return; stepT=true; tVal=tVal-1; oVal=aD[2]+10; soundClick(); draw(); }
-      document.getElementById("chipH").onclick=doBorrowH;
-      document.getElementById("bStepH").onclick=doBorrowH;
-      document.getElementById("chipT").onclick=function(){ if(!stepH){soundBad();setMsg("استلف أولاً من المئات إلى العشرات!","no");return;} doBorrowT(); };
-      document.getElementById("bStepT").onclick=function(){ if(!stepH){soundBad();setMsg("استلف أولاً من المئات إلى العشرات!","no");return;} doBorrowT(); };
+      document.getElementById("tapH").onclick=function(){
+        if(locked||stepH)return;
+        stepH=true; tVal=aD[1]+10; soundClick(); setMsg("",""); draw();
+      };
+      document.getElementById("tapT").onclick=function(){
+        if(locked||stepT)return;
+        if(!stepH){soundBad();setMsg("اضغط أولاً على خانة المئات للاستلاف!","no");return;}
+        stepT=true; tVal=tVal-1; oVal=aD[2]+10; soundClick(); setMsg("",""); draw();
+      };
       function step(d){if(!locked){userAns=Math.max(0,Math.min(999,userAns+d));document.getElementById("subCntVal").classList.remove("bad");draw();}}
       document.getElementById("sp100").onclick=function(){step(100);}; document.getElementById("sp10").onclick=function(){step(10);}; document.getElementById("sp1").onclick=function(){step(1);};
       document.getElementById("sm1").onclick=function(){step(-1);}; document.getElementById("sm10").onclick=function(){step(-10);}; document.getElementById("sm100").onclick=function(){step(-100);};
       document.getElementById("subChk").onclick=function(){
         if(locked)return;
-        if(!stepH||!stepT){soundBad();setMsg("أكمل خطوات الاستلاف أولاً (المئات ثم العشرات)!","no");return;}
+        if(!stepH||!stepT){soundBad();setMsg("أكمل الاستلاف بالضغط على المئات ثم العشرات أولاً!","no");return;}
         var slot=document.getElementById("subCntVal");
         if(userAns===ans){locked=true;slot.classList.add("good");handleAnswer(true,null);}
         else{slot.classList.add("bad");handleAnswer(false,null);}
