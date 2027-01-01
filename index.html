@@ -452,7 +452,7 @@
   }
 
   function defaultState(){
-    return {playerName:"البطل",stars:0,days:0,lives:3,qIdx:1,sound:true,curGame:"mul",doneToday:{},mulTable:2,divTable:6,cmpLevel:1,ordLevel:1};
+    return {playerName:"البطل",stars:0,days:0,lives:3,qIdx:1,sound:true,curGame:"mul",doneToday:{},mulTable:2,divTable:6,cmpLevel:1,ordLevel:1,subLevel:1};
   }
   var state = defaultState();
   try{
@@ -464,6 +464,7 @@
   if(typeof state.divTable !== "number" || state.divTable < 1 || state.divTable > 10) state.divTable = 6;
   if([1,2,3,4].indexOf(state.cmpLevel) === -1) state.cmpLevel = 1;
   if([1,2,3,4].indexOf(state.ordLevel) === -1) state.ordLevel = 1;
+  if([1,2,3].indexOf(state.subLevel) === -1) state.subLevel = 1;
   if(!GAMES.some(function(g){return g.id === state.curGame;})) state.curGame = "mul";
 
   function saveState(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
@@ -859,39 +860,88 @@
     draw();
   }
 
-  // ١٢) الطرح مع إعادة التجميع (ضغط مباشر على المئات ثم العشرات بدون أزرار «سلف/تم»)
+  // ١٢) الطرح مع إعادة التجميع (٣ مستويات + بنك أسئلة كبير ومتنوع + ضغط مباشر على الأرقام)
   function renderSubBorrow(box){
-    var cases=[
-      {a:642,b:278},
-      {a:803,b:456},
-      {a:521,b:194},
-      {a:910,b:367},
-      {a:735,b:489}
-    ];
-    var cur=cases[(state.qIdx-1)%cases.length], ans=cur.a-cur.b;
-    var aD=String(cur.a).split("").map(Number), bD=String(cur.b).split("").map(Number);
-    var stepH=false, stepT=false;
-    var tVal=aD[1], oVal=aD[2], userAns=0, locked=false;
+    var banks = {
+      1:[
+        {a:52,b:28,mode:"two"},{a:73,b:49,mode:"two"},{a:91,b:37,mode:"two"},{a:64,b:26,mode:"two"},
+        {a:80,b:35,mode:"two"},{a:45,b:18,mode:"two"},{a:72,b:54,mode:"two"},{a:83,b:29,mode:"two"},
+        {a:61,b:33,mode:"two"},{a:90,b:46,mode:"two"},{a:54,b:27,mode:"two"},{a:85,b:68,mode:"two"}
+      ],
+      2:[
+        {a:304,b:68,mode:"zero"},{a:502,b:47,mode:"zero"},{a:701,b:85,mode:"zero"},{a:406,b:59,mode:"zero"},
+        {a:900,b:74,mode:"zero"},{a:603,b:36,mode:"zero"},{a:805,b:98,mode:"zero"},{a:207,b:49,mode:"zero"},
+        {a:500,b:82,mode:"zero"},{a:704,b:28,mode:"zero"},{a:902,b:65,mode:"zero"},{a:308,b:79,mode:"zero"}
+      ],
+      3:[
+        {a:803,b:456,mode:"chain"},{a:642,b:278,mode:"chain"},{a:521,b:194,mode:"chain"},{a:910,b:367,mode:"chain"},
+        {a:652,b:218,mode:"tensOnly"},{a:781,b:346,mode:"tensOnly"},{a:573,b:239,mode:"tensOnly"},{a:860,b:425,mode:"tensOnly"},
+        {a:735,b:489,mode:"chain"},{a:942,b:517,mode:"tensOnly"},{a:605,b:278,mode:"chain"},{a:894,b:358,mode:"tensOnly"}
+      ]
+    };
+
+    var lvl = state.subLevel || 1;
+    var list = banks[lvl] || banks[1];
+    var cur = list[(state.qIdx - 1 + Math.floor(state.stars / 5)) % list.length];
+    var ans = cur.a - cur.b;
+
+    var aD = String(cur.a).padStart(3, "0").split("").map(Number);
+    var bD = String(cur.b).padStart(3, "0").split("").map(Number);
+
+    var needH = (cur.mode === "chain");
+    var needT = (cur.mode === "two" || cur.mode === "zero" || cur.mode === "chain" || cur.mode === "tensOnly");
+
+    var stepH = !needH;
+    var stepT = false;
+    var tVal = aD[1];
+    var oVal = aD[2];
+    var userAns = 0;
+    var locked = false;
+
+    var lvlInfo = {
+      1:"المستوى ١: خانتان − خانتان (استلاف من العشرات)",
+      2:"المستوى ٢: ٣ خانات بصفر − خانتان (استلاف عبر الصفر)",
+      3:"المستوى ٣: ٣ خانات − ٣ خانات (متنوع: عشرات فقط / متسلسل)"
+    };
 
     function draw(){
-      var hDisp = stepH ? (aD[0]-1) : aD[0];
-      var hCell =
-        "<span class='calc-cell"+(!stepH&&!locked?" tap-ready":"")+"' id='tapH' title='اضغط للاستلاف من المئات'>" +
-          (stepH
-            ? ("<span class='top-val-stack'><span class='final-top-val'>"+ar(hDisp)+"</span></span><span class='slash-wrap'>"+ar(aD[0])+"</span>")
-            : ar(aD[0])) +
-        "</span>";
+      var hDisp = needH ? (stepH ? (aD[0]-1) : aD[0]) : aD[0];
+      var hCell = "";
+      if(cur.mode === "two"){
+        hCell = "<span class='calc-cell' style='visibility:hidden'>٠</span>";
+      } else if(needH){
+        hCell =
+          "<span class='calc-cell"+(!stepH&&!locked?" tap-ready":"")+"' id='tapH' title='اضغط للاستلاف من المئات'>" +
+            (stepH
+              ? ("<span class='top-val-stack'><span class='final-top-val'>"+ar(hDisp)+"</span></span><span class='slash-wrap'>"+ar(aD[0])+"</span>")
+              : ar(aD[0])) +
+          "</span>";
+      } else {
+        hCell = "<span class='calc-cell'>"+ar(aD[0])+"</span>";
+      }
 
-      var tCell = "<span class='calc-cell"+(stepH&&!stepT&&!locked?" tap-ready":"")+"' id='tapT' title='اضغط للاستلاف من العشرات'>";
-      if(stepH){
-        var midTen = aD[1] + 10;
-        if(stepT){
-          tCell += "<span class='top-val-stack'><span class='final-top-val'>"+ar(tVal)+"</span><span class='mid-slash-val struck'>"+ar(midTen)+"</span></span><span class='slash-wrap'>"+ar(aD[1])+"</span>";
+      var tCell = "<span class='calc-cell"+(!stepT&&!locked?" tap-ready":"")+"' id='tapT' title='اضغط للاستلاف من العشرات'>";
+      if(cur.mode === "chain"){
+        if(stepH){
+          var midTen = aD[1] + 10;
+          if(stepT){
+            tCell += "<span class='top-val-stack'><span class='final-top-val'>"+ar(tVal)+"</span><span class='mid-slash-val struck'>"+ar(midTen)+"</span></span><span class='slash-wrap'>"+ar(aD[1])+"</span>";
+          } else {
+            tCell += "<span class='top-val-stack'><span class='mid-slash-val'>"+ar(midTen)+"</span></span><span class='slash-wrap'>"+ar(aD[1])+"</span>";
+          }
         } else {
-          tCell += "<span class='top-val-stack'><span class='mid-slash-val'>"+ar(midTen)+"</span></span><span class='slash-wrap'>"+ar(aD[1])+"</span>";
+          tCell += ar(aD[1]);
+        }
+      } else if(cur.mode === "zero"){
+        if(stepT){
+          tCell += "<span class='top-val-stack'><span class='final-top-val'>"+ar(tVal)+"</span><span class='mid-slash-val struck'>"+ar(10)+"</span></span><span class='slash-wrap'>"+ar(0)+"</span>";
+        } else {
+          tCell += "<span class='top-val-stack'><span class='mid-slash-val'>"+ar(10)+"</span></span><span class='slash-wrap'>"+ar(0)+"</span>";
         }
       } else {
-        tCell += ar(aD[1]);
+        tCell += stepT
+          ? ("<span class='top-val-stack'><span class='final-top-val'>"+ar(tVal)+"</span></span><span class='slash-wrap'>"+ar(aD[1])+"</span>")
+          : ar(aD[1]);
       }
       tCell += "</span>";
 
@@ -902,32 +952,66 @@
             : ar(aD[2])) +
         "</span>";
 
+      var bHCell = (cur.mode === "two")
+        ? "<span class='calc-cell' style='visibility:hidden'>٠</span>"
+        : "<span class='calc-cell'>"+ar(bD[0])+"</span>";
+      var bTCell = (cur.mode === "zero")
+        ? "<span class='calc-cell'>"+ar(bD[1])+"</span>"
+        : "<span class='calc-cell'>"+ar(bD[1])+"</span>";
+      var bOCell = "<span class='calc-cell'>"+ar(bD[2])+"</span>";
+
+      var ansHtml = renderAnsCells(userAns);
+      if(cur.mode === "two"){
+        var s2 = String(userAns).padStart(2,"0").split("");
+        ansHtml = "<span class='calc-cell' style='visibility:hidden'>٠</span>" +
+          s2.map(function(ch){ return "<span class='calc-cell'>"+ar(ch)+"</span>"; }).join("");
+      }
+
       box.innerHTML =
         "<div class='buddy'><span>➖</span><span>الطرح بإعادة التجميع</span></div>" +
-        "<div class='q-badge'>اضغط على المئات ثم على العشرات للاستلاف، ثم اكتب الناتج بالعداد</div>" +
+        "<div class='lvl-bar'>" +
+          "<button type='button' class='lvl-btn"+(lvl===1?" active":"")+"' data-slvl='1'>خانتان − خانتان</button>" +
+          "<button type='button' class='lvl-btn"+(lvl===2?" active":"")+"' data-slvl='2'>٣ خانات (٠) − خانتان</button>" +
+          "<button type='button' class='lvl-btn"+(lvl===3?" active":"")+"' data-slvl='3'>٣ خانات − ٣ خانات</button>" +
+        "</div>" +
+        "<div class='q-badge'>"+lvlInfo[lvl]+"</div>" +
+        "<div class='q-prompt'>اضغط على الخانة للاستلاف ثم اكتب الناتج بالعداد:</div>" +
         "<div class='calc-sheet'>" +
           "<div class='calc-row'>"+hCell+tCell+oCell+"<span class='calc-op-right' style='visibility:hidden'>−</span></div>" +
-          "<div class='calc-row'><span class='calc-cell'>"+ar(bD[0])+"</span><span class='calc-cell'>"+ar(bD[1])+"</span><span class='calc-cell'>"+ar(bD[2])+"</span><span class='calc-op-right'>−</span></div>" +
+          "<div class='calc-row'>"+bHCell+bTCell+bOCell+"<span class='calc-op-right'>−</span></div>" +
           "<div class='calc-line'></div>" +
-          "<div class='calc-ans' id='subVal'>"+renderAnsCells(userAns)+"<span class='calc-op-right' style='visibility:hidden'>−</span></div>" +
+          "<div class='calc-ans' id='subVal'>"+ansHtml+"<span class='calc-op-right' style='visibility:hidden'>−</span></div>" +
         "</div>" +
         "<div class='counter-wrap'><div class='counter-lbl'>العداد: اكتب ناتج الطرح ثم اضغط «تحقق»:</div><div class='counter-ctrl'><button class='cnt-btn plus-tens' id='sp100' type='button'>+١٠٠</button><button class='cnt-btn plus-tens' id='sp10' type='button'>+١٠</button><button class='cnt-btn plus-ones' id='sp1' type='button'>+١</button><span class='cnt-val' id='subCntVal'>"+ar(userAns)+"</span><button class='cnt-btn minus-ones' id='sm1' type='button'>−١</button><button class='cnt-btn minus-tens' id='sm10' type='button'>−١٠</button><button class='cnt-btn minus-tens' id='sm100' type='button'>−١٠٠</button><button class='cnt-check' id='subChk' type='button'>✓ تحقق</button></div></div>";
 
-      document.getElementById("tapH").onclick=function(){
-        if(locked||stepH)return;
-        stepH=true; tVal=aD[1]+10; soundClick(); setMsg("",""); draw();
-      };
+      box.querySelectorAll("[data-slvl]").forEach(function(btn){
+        btn.onclick=function(){
+          state.subLevel = Number(btn.getAttribute("data-slvl"));
+          state.qIdx = 1; setMsg("",""); saveState(); renderSubBorrow(box);
+        };
+      });
+
+      var tapH = document.getElementById("tapH");
+      if(tapH){
+        tapH.onclick=function(){
+          if(locked||stepH)return;
+          stepH=true; tVal=aD[1]+10; soundClick(); setMsg("",""); draw();
+        };
+      }
       document.getElementById("tapT").onclick=function(){
         if(locked||stepT)return;
-        if(!stepH){soundBad();setMsg("اضغط أولاً على خانة المئات للاستلاف!","no");return;}
-        stepT=true; tVal=tVal-1; oVal=aD[2]+10; soundClick(); setMsg("",""); draw();
+        if(needH && !stepH){soundBad();setMsg("اضغط أولاً على خانة المئات للاستلاف!","no");return;}
+        stepT=true;
+        if(cur.mode === "zero"){ tVal = 9; oVal = aD[2] + 10; }
+        else { tVal = tVal - 1; oVal = aD[2] + 10; }
+        soundClick(); setMsg("",""); draw();
       };
       function step(d){if(!locked){userAns=Math.max(0,Math.min(999,userAns+d));document.getElementById("subCntVal").classList.remove("bad");draw();}}
       document.getElementById("sp100").onclick=function(){step(100);}; document.getElementById("sp10").onclick=function(){step(10);}; document.getElementById("sp1").onclick=function(){step(1);};
       document.getElementById("sm1").onclick=function(){step(-1);}; document.getElementById("sm10").onclick=function(){step(-10);}; document.getElementById("sm100").onclick=function(){step(-100);};
       document.getElementById("subChk").onclick=function(){
         if(locked)return;
-        if(!stepH||!stepT){soundBad();setMsg("أكمل الاستلاف بالضغط على المئات ثم العشرات أولاً!","no");return;}
+        if((needH && !stepH) || (needT && !stepT)){soundBad();setMsg("أكمل خطوات الاستلاف بالضغط على الخانات أولاً!","no");return;}
         var slot=document.getElementById("subCntVal");
         if(userAns===ans){locked=true;slot.classList.add("good");handleAnswer(true,null);}
         else{slot.classList.add("bad");handleAnswer(false,null);}
