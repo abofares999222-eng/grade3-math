@@ -266,17 +266,17 @@
   .ord-slot.s3{background:linear-gradient(135deg,#059669,#047857)}
   .ord-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 
-  /* === الجمع والطرح مع إعادة التجميع اليدوية + شطب ✕ ورقم جديد فوقه === */
+  /* === الجمع والطرح مع إعادة التجميع اليدوية + سلم استلاف طبقي === */
   .calc-sheet{
     display:inline-flex;flex-direction:column;gap:6px;
     background:#fff;border:3px solid #0f172a;border-radius:20px;
-    padding:16px 26px 18px;margin:8px auto 12px;min-width:310px;
+    padding:18px 26px 18px;margin:8px auto 12px;min-width:320px;
     box-shadow:0 8px 18px rgba(15,23,42,.1);
     direction:ltr;unicode-bidi:isolate;
   }
-  .carry-row{display:flex;justify-content:flex-end;gap:14px;margin-bottom:2px}
+  .carry-row{display:flex;justify-content:flex-end;gap:14px;margin-bottom:4px}
   .carry-btn{
-    min-width:58px;height:34px;border-radius:10px;
+    min-width:62px;height:34px;border-radius:10px;
     border:2px dashed #d97706;background:#fef3c7;color:#92400e;
     font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;
   }
@@ -284,19 +284,28 @@
   .carry-btn.empty{border-color:transparent;background:transparent;cursor:default}
   .calc-row{display:flex;justify-content:flex-end;align-items:center;gap:14px;font-size:34px;font-weight:900;color:#0f172a}
   .calc-cell{
-    position:relative;min-width:58px;height:56px;
+    position:relative;min-width:62px;height:62px;
     display:inline-flex;align-items:center;justify-content:center;text-align:center;
   }
   .orig-strike{position:relative;display:inline-flex;align-items:center;justify-content:center;color:#94a3b8}
   .orig-strike::after{
     content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    color:#dc2626;font-size:34px;font-weight:900;opacity:.85;
+    color:#dc2626;font-size:34px;font-weight:900;opacity:.88;
+  }
+  .mid-strike{
+    position:absolute;top:-22px;right:4px;
+    background:#fef3c7;color:#92400e;border:1.5px solid #d97706;
+    border-radius:999px;padding:0 6px;font-size:13px;font-weight:900;line-height:1.2;
+  }
+  .mid-strike.struck::after{
+    content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#dc2626;font-size:16px;font-weight:900;
   }
   .new-top-badge{
-    position:absolute;top:-16px;right:4px;
+    position:absolute;top:-38px;right:4px;
     background:linear-gradient(135deg,#7c3aed,#0f766e);color:#fff;
     border:2px solid #fff;border-radius:999px;
-    padding:0 6px;font-size:15px;font-weight:900;line-height:1.25;
+    padding:0 7px;font-size:14px;font-weight:900;line-height:1.25;
     box-shadow:0 2px 6px rgba(15,23,42,.25);
   }
   .calc-op-right{color:#0f766e;margin-left:auto;font-weight:900;min-width:34px;text-align:center}
@@ -850,7 +859,7 @@
     draw();
   }
 
-  // ١٢) الطرح مع إعادة التجميع (شطب ✕ + رقم جديد أصغر فوقه + محاذاة دقيقة للأعمدة)
+  // ١٢) الطرح مع إعادة التجميع (سلم استلاف طبقي: ✕ على الأصل، ✕ على ١٠، ورقم جديد أعلى منها)
   function renderSubBorrow(box){
     var cases=[
       {a:642,b:278},
@@ -869,9 +878,18 @@
       var hCell = stepH
         ? "<span class='calc-cell'><span class='new-top-badge'>"+ar(hDisp)+"</span><span class='orig-strike'>"+ar(aD[0])+"</span></span>"
         : "<span class='calc-cell'>"+ar(aD[0])+"</span>";
-      var tCell = stepT
-        ? "<span class='calc-cell'><span class='new-top-badge'>"+ar(tVal)+"</span><span class='orig-strike'>"+ar(aD[1]+(stepH?10:0))+"</span></span>"
-        : (stepH ? "<span class='calc-cell'><span class='new-top-badge'>"+ar(tVal)+"</span><span class='orig-strike'>"+ar(aD[1])+"</span></span>" : "<span class='calc-cell'>"+ar(aD[1])+"</span>");
+
+      var tCell = "<span class='calc-cell'>";
+      if(stepH){
+        var midTen = aD[1] + 10;
+        if(stepT){
+          tCell += "<span class='new-top-badge'>"+ar(tVal)+"</span><span class='mid-strike struck'>"+ar(midTen)+"</span>";
+        } else {
+          tCell += "<span class='mid-strike'>"+ar(midTen)+"</span>";
+        }
+      }
+      tCell += (stepH ? ("<span class='orig-strike'>"+ar(aD[1])+"</span>") : ar(aD[1])) + "</span>";
+
       var oCell = stepT
         ? "<span class='calc-cell'><span class='new-top-badge'>"+ar(oVal)+"</span><span class='orig-strike'>"+ar(aD[2])+"</span></span>"
         : "<span class='calc-cell'>"+ar(aD[2])+"</span>";
@@ -918,7 +936,7 @@
     draw();
   }
 
-  // ١٣) الجمع مع إعادة التجميع (محفوظ كما هو مع محاذاة دقيقة للأعمدة)
+  // ١٣) الجمع مع إعادة التجميع (محفوظ كما هو)
   function renderAddRegroup(box){
     var cases=[
       {a:487,b:265,needCarry:[true,true,false]},
