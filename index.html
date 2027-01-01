@@ -266,40 +266,44 @@
   .ord-slot.s3{background:linear-gradient(135deg,#059669,#047857)}
   .ord-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 
-  /* === الجمع والطرح مع إعادة التجميع اليدوية + استلاف متسلسل === */
+  /* === الجمع والطرح مع إعادة التجميع اليدوية + شطب ✕ ورقم جديد فوقه === */
   .calc-sheet{
     display:inline-flex;flex-direction:column;gap:6px;
     background:#fff;border:3px solid #0f172a;border-radius:20px;
-    padding:14px 24px 18px;margin:8px auto 12px;min-width:300px;
+    padding:16px 26px 18px;margin:8px auto 12px;min-width:310px;
     box-shadow:0 8px 18px rgba(15,23,42,.1);
     direction:ltr;unicode-bidi:isolate;
   }
-  .carry-row{display:flex;justify-content:flex-end;gap:12px;margin-bottom:2px}
+  .carry-row{display:flex;justify-content:flex-end;gap:14px;margin-bottom:2px}
   .carry-btn{
-    min-width:52px;height:36px;border-radius:10px;
+    min-width:58px;height:34px;border-radius:10px;
     border:2px dashed #d97706;background:#fef3c7;color:#92400e;
-    font-size:14px;font-weight:900;cursor:pointer;font-family:inherit;
+    font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;
   }
-  .carry-btn.active{
-    border:2.5px solid #0f172a;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;
-    box-shadow:0 3px 8px rgba(234,88,12,.3);
-  }
+  .carry-btn.active{border:2.5px solid #0f172a;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff}
   .carry-btn.empty{border-color:transparent;background:transparent;cursor:default}
-  .calc-row{display:flex;justify-content:flex-end;align-items:center;gap:12px;font-size:34px;font-weight:900;color:#0f172a}
-  .calc-cell{min-width:52px;text-align:center}
-  .calc-op-right{color:#0f766e;margin-left:auto;font-weight:900}
+  .calc-row{display:flex;justify-content:flex-end;align-items:center;gap:14px;font-size:34px;font-weight:900;color:#0f172a}
+  .calc-cell{
+    position:relative;min-width:58px;height:56px;
+    display:inline-flex;align-items:center;justify-content:center;text-align:center;
+  }
+  .orig-strike{position:relative;display:inline-flex;align-items:center;justify-content:center;color:#94a3b8}
+  .orig-strike::after{
+    content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#dc2626;font-size:34px;font-weight:900;opacity:.85;
+  }
+  .new-top-badge{
+    position:absolute;top:-16px;right:4px;
+    background:linear-gradient(135deg,#7c3aed,#0f766e);color:#fff;
+    border:2px solid #fff;border-radius:999px;
+    padding:0 6px;font-size:15px;font-weight:900;line-height:1.25;
+    box-shadow:0 2px 6px rgba(15,23,42,.25);
+  }
+  .calc-op-right{color:#0f766e;margin-left:auto;font-weight:900;min-width:34px;text-align:center}
   .calc-line{height:3px;background:#0f172a;border-radius:2px;margin:2px 0}
-  .calc-ans{display:flex;justify-content:flex-end;gap:12px;font-size:34px;font-weight:900;color:#0369a1}
-  .borrow-step-box{
-    display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;
-    background:#fffbeb;border:2px solid #f59e0b;border-radius:14px;
-    padding:8px 14px;margin:4px auto 10px;font-size:13px;font-weight:900;color:#78350f;
-  }
-  .b-chip-btn{
-    border:2px solid #d97706;background:#fff;color:#92400e;
-    border-radius:10px;padding:4px 10px;font-size:12px;font-weight:900;
-    cursor:pointer;font-family:inherit;
-  }
+  .calc-ans{display:flex;justify-content:flex-end;align-items:center;gap:14px;font-size:34px;font-weight:900;color:#0369a1}
+  .borrow-step-box{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;background:#fffbeb;border:2px solid #f59e0b;border-radius:14px;padding:8px 14px;margin:4px auto 10px;font-size:13px;font-weight:900;color:#78350f}
+  .b-chip-btn{border:2px solid #d97706;background:#fff;color:#92400e;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:900;cursor:pointer;font-family:inherit}
   .b-chip-btn.done{background:#16a34a;border-color:#15803d;color:#fff}
 
   .pv-frame{display:inline-flex;align-items:center;gap:6px;direction:ltr;unicode-bidi:isolate;background:#fff;border:3px solid #0f172a;border-radius:18px;padding:16px 16px 12px;margin:10px auto 12px;box-shadow:0 6px 0 rgba(15,23,42,.12)}
@@ -433,7 +437,8 @@
   function shuffle(arr){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=rand(0,i),t=a[i];a[i]=a[j];a[j]=t; } return a; }
 
   function renderAnsCells(num){
-    var s = String(num).split("");
+    var s = String(num).padStart(3, "0").split("");
+    if(num >= 1000) s = String(num).split("");
     return s.map(function(ch){ return "<span class='calc-cell'>"+ar(ch)+"</span>"; }).join("");
   }
 
@@ -570,7 +575,7 @@
     else if(g==="addb") renderAddRegroup(box);
   }
 
-  // ١) جداول الضرب — العمودان (شارة فصل هادئة غير حمراء لتجنب إرباك الطالب)
+  // ١) جداول الضرب — العمودان (محفوظ كما هو)
   function renderMulColumns(box){
     var tbl = state.mulTable;
     var exprItems = [];
@@ -845,14 +850,14 @@
     draw();
   }
 
-  // ١٢) الطرح مع إعادة التجميع (استلاف متسلسل: مئات ← عشرات ← آحاد + علامة الطرح يمين + توازن الأعمدة)
+  // ١٢) الطرح مع إعادة التجميع (شطب ✕ + رقم جديد أصغر فوقه + محاذاة دقيقة للأعمدة)
   function renderSubBorrow(box){
     var cases=[
-      {a:642,b:278,hAfter:5,tAfter:13,oAfter:12},
-      {a:803,b:456,hAfter:7,tAfter:9,oAfter:13},
-      {a:521,b:194,hAfter:4,tAfter:11,oAfter:11},
-      {a:910,b:367,hAfter:8,tAfter:10,oAfter:10},
-      {a:735,b:489,hAfter:6,tAfter:12,oAfter:15}
+      {a:642,b:278},
+      {a:803,b:456},
+      {a:521,b:194},
+      {a:910,b:367},
+      {a:735,b:489}
     ];
     var cur=cases[(state.qIdx-1)%cases.length], ans=cur.a-cur.b;
     var aD=String(cur.a).split("").map(Number), bD=String(cur.b).split("").map(Number);
@@ -861,12 +866,23 @@
 
     function draw(){
       var hDisp = stepH ? (aD[0]-1) : aD[0];
+      var hCell = stepH
+        ? "<span class='calc-cell'><span class='new-top-badge'>"+ar(hDisp)+"</span><span class='orig-strike'>"+ar(aD[0])+"</span></span>"
+        : "<span class='calc-cell'>"+ar(aD[0])+"</span>";
+      var tCell = stepT
+        ? "<span class='calc-cell'><span class='new-top-badge'>"+ar(tVal)+"</span><span class='orig-strike'>"+ar(aD[1]+(stepH?10:0))+"</span></span>"
+        : (stepH ? "<span class='calc-cell'><span class='new-top-badge'>"+ar(tVal)+"</span><span class='orig-strike'>"+ar(aD[1])+"</span></span>" : "<span class='calc-cell'>"+ar(aD[1])+"</span>");
+      var oCell = stepT
+        ? "<span class='calc-cell'><span class='new-top-badge'>"+ar(oVal)+"</span><span class='orig-strike'>"+ar(aD[2])+"</span></span>"
+        : "<span class='calc-cell'>"+ar(aD[2])+"</span>";
+
       var marksHtml =
         "<div class='carry-row'>" +
-          "<button type='button' class='carry-btn"+(stepH?" active":"")+"' id='bStepH'>"+(stepH?("مئات:"+ar(hDisp)):"سلف مئات")+"</button>" +
-          "<button type='button' class='carry-btn"+(stepT?" active":"")+"' id='bStepT'>"+(stepT?("عشرات:"+ar(tVal)):"سلف عشرات")+"</button>" +
-          "<button type='button' class='carry-btn"+(stepT?" active":"")+"' id='bStepO'>"+(stepT?("آحاد:"+ar(oVal)):"للآحاد")+"</button>" +
+          "<button type='button' class='carry-btn"+(stepH?" active":"")+"' id='bStepH'>"+(stepH?"تم ✓":"سلف مئات")+"</button>" +
+          "<button type='button' class='carry-btn"+(stepT?" active":"")+"' id='bStepT'>"+(stepT?"تم ✓":"سلف عشرات")+"</button>" +
+          "<span class='carry-btn empty'></span>" +
         "</div>";
+
       box.innerHTML =
         "<div class='buddy'><span>➖</span><span>الطرح بإعادة التجميع المتسلسلة</span></div>" +
         "<div class='borrow-step-box'>" +
@@ -875,31 +891,19 @@
         "</div>" +
         "<div class='calc-sheet'>" +
           marksHtml +
-          "<div class='calc-row'><span class='calc-cell'>"+ar(hDisp)+"</span><span class='calc-cell'>"+ar(tVal)+"</span><span class='calc-cell'>"+ar(oVal)+"</span></div>" +
+          "<div class='calc-row'>"+hCell+tCell+oCell+"<span class='calc-op-right' style='visibility:hidden'>−</span></div>" +
           "<div class='calc-row'><span class='calc-cell'>"+ar(bD[0])+"</span><span class='calc-cell'>"+ar(bD[1])+"</span><span class='calc-cell'>"+ar(bD[2])+"</span><span class='calc-op-right'>−</span></div>" +
           "<div class='calc-line'></div>" +
-          "<div class='calc-ans' id='subVal'>"+renderAnsCells(userAns)+"</div>" +
+          "<div class='calc-ans' id='subVal'>"+renderAnsCells(userAns)+"<span class='calc-op-right' style='visibility:hidden'>−</span></div>" +
         "</div>" +
         "<div class='counter-wrap'><div class='counter-lbl'>العداد: اكتب ناتج الطرح ثم اضغط «تحقق»:</div><div class='counter-ctrl'><button class='cnt-btn plus-tens' id='sp100' type='button'>+١٠٠</button><button class='cnt-btn plus-tens' id='sp10' type='button'>+١٠</button><button class='cnt-btn plus-ones' id='sp1' type='button'>+١</button><span class='cnt-val' id='subCntVal'>"+ar(userAns)+"</span><button class='cnt-btn minus-ones' id='sm1' type='button'>−١</button><button class='cnt-btn minus-tens' id='sm10' type='button'>−١٠</button><button class='cnt-btn minus-tens' id='sm100' type='button'>−١٠٠</button><button class='cnt-check' id='subChk' type='button'>✓ تحقق</button></div></div>";
 
-      function doBorrowH(){
-        if(locked||stepH)return;
-        stepH=true; tVal=aD[1]+10; soundClick(); draw();
-      }
-      function doBorrowT(){
-        if(locked||!stepH||stepT)return;
-        stepT=true; tVal=tVal-1; oVal=aD[2]+10; soundClick(); draw();
-      }
+      function doBorrowH(){ if(locked||stepH)return; stepH=true; tVal=aD[1]+10; soundClick(); draw(); }
+      function doBorrowT(){ if(locked||!stepH||stepT)return; stepT=true; tVal=tVal-1; oVal=aD[2]+10; soundClick(); draw(); }
       document.getElementById("chipH").onclick=doBorrowH;
       document.getElementById("bStepH").onclick=doBorrowH;
-      document.getElementById("chipT").onclick=function(){
-        if(!stepH){soundBad();setMsg("استلف أولاً من المئات إلى العشرات!","no");return;}
-        doBorrowT();
-      };
-      document.getElementById("bStepT").onclick=function(){
-        if(!stepH){soundBad();setMsg("استلف أولاً من المئات إلى العشرات!","no");return;}
-        doBorrowT();
-      };
+      document.getElementById("chipT").onclick=function(){ if(!stepH){soundBad();setMsg("استلف أولاً من المئات إلى العشرات!","no");return;} doBorrowT(); };
+      document.getElementById("bStepT").onclick=function(){ if(!stepH){soundBad();setMsg("استلف أولاً من المئات إلى العشرات!","no");return;} doBorrowT(); };
       function step(d){if(!locked){userAns=Math.max(0,Math.min(999,userAns+d));document.getElementById("subCntVal").classList.remove("bad");draw();}}
       document.getElementById("sp100").onclick=function(){step(100);}; document.getElementById("sp10").onclick=function(){step(10);}; document.getElementById("sp1").onclick=function(){step(1);};
       document.getElementById("sm1").onclick=function(){step(-1);}; document.getElementById("sm10").onclick=function(){step(-10);}; document.getElementById("sm100").onclick=function(){step(-100);};
@@ -914,7 +918,7 @@
     draw();
   }
 
-  // ١٣) الجمع مع إعادة التجميع (توازن الأعمدة مع النواتج)
+  // ١٣) الجمع مع إعادة التجميع (محفوظ كما هو مع محاذاة دقيقة للأعمدة)
   function renderAddRegroup(box){
     var cases=[
       {a:487,b:265,needCarry:[true,true,false]},
@@ -931,7 +935,7 @@
         if(idx===2) return "<span class='carry-btn empty'></span>";
         return "<button type='button' class='carry-btn"+(m?" active":"")+"' data-cm='"+idx+"'>"+(m?"١":"نقل")+"</button>";
       }).join("")+"</div>";
-      box.innerHTML="<div class='buddy'><span>➕</span><span>الجمع مع إعادة التجميع</span></div><div class='q-badge'>إذا كان مجموع المنزلة أكبر من ٩ ضع «١» في خانة النقل فوقها</div><div class='q-prompt'>أوجد ناتج الجمع:</div><div class='calc-sheet'>"+marksHtml+"<div class='calc-row'><span class='calc-cell'>"+ar(aD[0])+"</span><span class='calc-cell'>"+ar(aD[1])+"</span><span class='calc-cell'>"+ar(aD[2])+"</span></div><div class='calc-row'><span class='calc-cell'>"+ar(bD[0])+"</span><span class='calc-cell'>"+ar(bD[1])+"</span><span class='calc-cell'>"+ar(bD[2])+"</span><span class='calc-op-right'>+</span></div><div class='calc-line'></div><div class='calc-ans' id='addVal'>"+renderAnsCells(userAns)+"</div></div><div class='counter-wrap'><div class='counter-lbl'>العداد: اكتب ناتج الجمع ثم اضغط «تحقق»:</div><div class='counter-ctrl'><button class='cnt-btn plus-tens' id='ap100' type='button'>+١٠٠</button><button class='cnt-btn plus-tens' id='ap10' type='button'>+١٠</button><button class='cnt-btn plus-ones' id='ap1' type='button'>+١</button><span class='cnt-val' id='addCntVal'>"+ar(userAns)+"</span><button class='cnt-btn minus-ones' id='am1' type='button'>−١</button><button class='cnt-btn minus-tens' id='am10' type='button'>−١٠</button><button class='cnt-btn minus-tens' id='am100' type='button'>−١٠٠</button><button class='cnt-check' id='addChk' type='button'>✓ تحقق</button></div></div>";
+      box.innerHTML="<div class='buddy'><span>➕</span><span>الجمع مع إعادة التجميع</span></div><div class='q-badge'>إذا كان مجموع المنزلة أكبر من ٩ ضع «١» في خانة النقل فوقها</div><div class='q-prompt'>أوجد ناتج الجمع:</div><div class='calc-sheet'>"+marksHtml+"<div class='calc-row'><span class='calc-cell'>"+ar(aD[0])+"</span><span class='calc-cell'>"+ar(aD[1])+"</span><span class='calc-cell'>"+ar(aD[2])+"</span><span class='calc-op-right' style='visibility:hidden'>+</span></div><div class='calc-row'><span class='calc-cell'>"+ar(bD[0])+"</span><span class='calc-cell'>"+ar(bD[1])+"</span><span class='calc-cell'>"+ar(bD[2])+"</span><span class='calc-op-right'>+</span></div><div class='calc-line'></div><div class='calc-ans' id='addVal'>"+renderAnsCells(userAns)+"<span class='calc-op-right' style='visibility:hidden'>+</span></div></div><div class='counter-wrap'><div class='counter-lbl'>العداد: اكتب ناتج الجمع ثم اضغط «تحقق»:</div><div class='counter-ctrl'><button class='cnt-btn plus-tens' id='ap100' type='button'>+١٠٠</button><button class='cnt-btn plus-tens' id='ap10' type='button'>+١٠</button><button class='cnt-btn plus-ones' id='ap1' type='button'>+١</button><span class='cnt-val' id='addCntVal'>"+ar(userAns)+"</span><button class='cnt-btn minus-ones' id='am1' type='button'>−١</button><button class='cnt-btn minus-tens' id='am10' type='button'>−١٠</button><button class='cnt-btn minus-tens' id='am100' type='button'>−١٠٠</button><button class='cnt-check' id='addChk' type='button'>✓ تحقق</button></div></div>";
       box.querySelectorAll("[data-cm]").forEach(function(btn){btn.onclick=function(){if(locked)return;var i=Number(btn.getAttribute("data-cm"));carryMarks[i]=!carryMarks[i];soundClick();draw();};});
       function step(d){if(!locked){userAns=Math.max(0,Math.min(1999,userAns+d));document.getElementById("addCntVal").classList.remove("bad");draw();}}
       document.getElementById("ap100").onclick=function(){step(100);}; document.getElementById("ap10").onclick=function(){step(10);}; document.getElementById("ap1").onclick=function(){step(1);};
